@@ -5,7 +5,7 @@ import { TelegramSession } from "../components/TelegramSession";
 export default function AccountPage() {
   return (
     <main className="page account-page">
-      <TopBar title="Кабинет" />
+      <TopBar title="Мои заказы" />
       <section className="account-route-heading">
         <span className="section-kicker">YOURPRINT / ЛИЧНЫЙ КАБИНЕТ</span>
         <h1>МОИ ЗАКАЗЫ</h1>

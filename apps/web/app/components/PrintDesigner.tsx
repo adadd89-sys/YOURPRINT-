@@ -28,6 +28,8 @@ export function PrintDesigner() {
   const [tool, setTool] = useState<"position" | "format" | "garment" | "color">("position");
   const [message, setMessage] = useState("");
 
+  useEffect(()=>{const kind=new URLSearchParams(window.location.search).get("garment");const item=garments.find(g=>g.shape===kind);if(item)setGarment(item.id);},[]);
+
   useEffect(() => {
     if (!image) { setPreviewUrl(""); return; }
     const url = URL.createObjectURL(image);
@@ -132,7 +134,7 @@ export function PrintDesigner() {
           {message && !sending && <p className="designer-message" aria-live="polite">{message}</p>}
         </div>
         <div className="designer-controls designer-order-details">
-          <h3>Параметры заказа</h3>
+          <h3>Оформление заказа</h3>
           <div className="designer-fields">
             <label className="designer-label">Размер одежды
               <select value={size} onChange={(e) => setSize(e.target.value)}>{sizes.map((value) => <option key={value}>{value}</option>)}</select>

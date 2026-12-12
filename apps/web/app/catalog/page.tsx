@@ -1,0 +1,2 @@
+import {TopBar} from "../components/TopBar";import {StudioCatalog} from "../components/StudioCatalog";
+export default function CatalogPage(){return <main className="page studio-catalog"><TopBar title="Каталог"/><StudioCatalog/></main>}

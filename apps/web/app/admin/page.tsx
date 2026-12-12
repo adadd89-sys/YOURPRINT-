@@ -18,7 +18,7 @@ declare global {
 export default function AdminPage() {
   const [access, setAccess] = useState<AccessState>("loading");
   const [errorMessage, setErrorMessage] = useState("");
-  const [activeTab, setActiveTab] = useState<"orders" | "insights" | "promos" | "contacts" | "notifications">("orders");
+  const [activeTab, setActiveTab] = useState<"orders" | "insights" | "promos" | "contacts" | "notifications">("insights");
 
   useEffect(() => {
     const webApp = window.Telegram?.WebApp;
@@ -55,14 +55,14 @@ export default function AdminPage() {
     <main className="admin-page">
       <header className="admin-header">
         <a className="brand-logo-link" href="/" aria-label="YOURPRINT — главная"><img className="brand-logo" src="/yourprint-logo.svg" alt="YOURPRINT" /></a>
-        <a className="section-home-link" href="/">← В ГЛАВНОЕ МЕНЮ</a>
+        <h1 className="studio-admin-heading">Админ-панель</h1><a className="section-home-link" href="/">Главная</a>
       </header>
       <nav className="admin-tabs" aria-label="Разделы администрирования">
-        <button type="button" className={activeTab === "orders" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("orders")}>📋 Заказы</button>
-        <button type="button" className={activeTab === "insights" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("insights")}>📊 Обзор</button>
-        <button type="button" className={activeTab === "promos" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("promos")}>🏷 Промокоды</button>
-        <button type="button" className={activeTab === "contacts" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("contacts")}>☎ Контакты</button>
-        <button type="button" className={activeTab === "notifications" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("notifications")}>🔔 Уведомления</button>
+        <button type="button" className={activeTab === "orders" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("orders")}>Заказы</button>
+        <button type="button" className={activeTab === "insights" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("insights")}>Обзор</button>
+        <button type="button" className={activeTab === "promos" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("promos")}>Промокоды</button>
+        <button type="button" className={activeTab === "contacts" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("contacts")}>Контакты</button>
+        <button type="button" className={activeTab === "notifications" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("notifications")}>Уведомления</button>
       </nav>
       {activeTab === "orders" ? <AdminOrders /> : activeTab === "insights" ? <AdminInsights /> : activeTab === "promos" ? <AdminPromoCodes /> : activeTab === "contacts" ? <AdminContacts /> : <AdminNotifications />}
     </main>

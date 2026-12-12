@@ -1,66 +1,14 @@
 import Link from "next/link";
-import { AdminOnlyCard } from "./components/AdminOnlyCard";
-import { Coin } from "./components/Coin";
-import { GarmentBackground } from "./components/GarmentBackground";
-import { Greeting } from "./components/Greeting";
-import { Icon, type IconName } from "./components/Icon";
-import { Splash } from "./components/Splash";
-import { TelegramSession } from "./components/TelegramSession";
-
-const actions: { href: string; label: string; icon: IconName }[] = [
-  { href: "/designer", label: "Макет", icon: "shirt" },
-  { href: "/account", label: "Заказы", icon: "list" },
-  { href: "#how-it-works", label: "Как это", icon: "info" },
-  { href: "/contacts", label: "Контакты", icon: "chat" }
-];
-
-const garments = [
-  { name: "Футболка", image: "/art/tee.svg" },
-  { name: "Худи", image: "/art/hoodie.svg" },
-  { name: "Свитшот", image: "/art/sweatshirt.svg" }
-];
-
-export default function HomePage() {
-  return (
-    <main className="page home">
-      <Splash />
-      <header className="home-coin">
-        <GarmentBackground />
-        <Coin size={190} />
-      </header>
-      <section className="greeting">
-        <Greeting />
-        <p>Печатаем твои идеи на одежде. DTF-печать по готовому макету или с разработкой дизайна.</p>
-        <TelegramSession />
-      </section>
-      <img className="banner" src="/art/banner.svg" alt="" />
-      <Link className="cta" href="/order">Оформить заказ →</Link>
-      <nav className="quick-actions">
-        {actions.map((action) => (
-          <Link key={action.href} href={action.href}>
-            <span><Icon name={action.icon} /></span>
-            {action.label}
-          </Link>
-        ))}
-      </nav>
-      <h2 className="home-title">На чём печатаем</h2>
-      <div className="garment-cards">
-        {garments.map((garment) => (
-          <Link key={garment.name} href="/designer">
-            <img src={garment.image} alt="" />
-            <span>{garment.name}</span>
-          </Link>
-        ))}
-      </div>
-      <AdminOnlyCard />
-      <section className="how-section" id="how-it-works">
-        <h2>От идеи до готовой вещи</h2>
-        <div className="how-steps">
-          <div><b>01</b><strong>Выбери изделие</strong><p>Футболка, худи или свитшот.</p></div>
-          <div><b>02</b><strong>Подготовь принт</strong><p>Загрузи свою картинку или отправь готовый макет.</p></div>
-          <div><b>03</b><strong>Согласуй заказ</strong><p>Мы уточним детали, стоимость и сроки в Telegram.</p></div>
-        </div>
-      </section>
-    </main>
-  );
-}
+import {AdminOnlyCard} from "./components/AdminOnlyCard";
+import {Splash} from "./components/Splash";
+import {StudioProduct} from "./components/StudioProduct";
+import {StudioCatalog} from "./components/StudioCatalog";
+import {TelegramSession} from "./components/TelegramSession";
+import {Icon,type IconName} from "./components/Icon";
+const actions:{href:string;label:string;icon:IconName}[]=[{href:"/catalog",label:"Каталог",icon:"shirt"},{href:"/order",label:"Заказ",icon:"plus"},{href:"/contacts",label:"Контакты",icon:"chat"},{href:"#how-it-works",label:"О нас",icon:"info"}];
+export default function HomePage(){return <main className="page home studio-home"><Splash/>
+ <header className="studio-header"><Link href="/profile" aria-label="Профиль"><Icon name="list"/></Link><strong className="studio-wordmark">YOURPRINT</strong><Link href="/contacts" aria-label="Контакты"><Icon name="chat"/></Link></header>
+ <section className="studio-hero"><div className="studio-orbit"/><StudioProduct kind="tee" variant={1} className="hero-left"/><StudioProduct kind="hoodie" className="hero-center"/><StudioProduct kind="sweatshirt" variant={0} className="hero-right"/><div className="studio-hero-copy"><small>YOUR IDEA. YOUR PRINT.</small><h1>ОДЕЖДА<br/>С ТВОИМ ПРИНТОМ</h1><p>Футболки · Худи · Свитшоты</p></div></section>
+ <Link className="cta studio-primary" href="/designer">Создать свой принт →</Link><nav className="studio-actions">{actions.map(a=><Link href={a.href} key={a.href}><Icon name={a.icon}/><span>{a.label}</span></Link>)}</nav>
+ <div className="studio-section-title"><h2>Популярные изделия</h2><Link href="/catalog">Все →</Link></div><StudioCatalog compact/>
+ <section id="how-it-works" className="studio-info"><h2>От идеи до готовой вещи</h2><p>Выбери изделие, добавь свой принт в 3D-конструкторе и отправь макет. Стоимость и сроки согласуем в Telegram.</p></section><TelegramSession/><AdminOnlyCard/></main>}
