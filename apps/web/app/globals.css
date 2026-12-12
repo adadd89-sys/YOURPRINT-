@@ -1207,3 +1207,31 @@ h1, h2, h3, h4 { letter-spacing: 0; font-weight: 400; }
 .splash .slogan { display: flex; flex-direction: column; align-items: center; margin: 0 0 10px; text-transform: uppercase; white-space: nowrap; line-height: 1.1; }
 .slogan b { padding: 0 6px 10px; border-bottom: 1px solid #c9cacc; color: #fff; font-weight: 400; font-size: clamp(34px, 11vw, 46px); letter-spacing: 2px; }
 .slogan span { padding-top: 10px; color: #9b9da1; font-size: clamp(30px, 9.6vw, 40px); letter-spacing: 3px; }
+
+/* Compact mobile-first 3D editor: controls live beside the preview. */
+.designer-workspace{gap:16px;align-items:start}
+.designer-editor{display:grid;gap:8px;min-width:0}
+.designer-editor .designer-stage{position:relative;height:clamp(210px,35svh,340px);min-height:0;display:block;overflow:hidden;padding:0;isolation:isolate}
+.designer-quick-upload{position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border:1px solid #777;border-radius:22px;background:#222;color:#fff;font-size:12px;font-weight:700;overflow:hidden;cursor:pointer}
+.designer-quick-upload input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.designer-face-switch{position:absolute;top:10px;left:10px;display:flex;gap:2px;z-index:2;background:#222;border:1px solid #666;padding:2px;border-radius:24px}
+.designer-face-switch button{min-height:40px;padding:0 10px;border:0;border-radius:20px;background:transparent;color:#ccc;font:inherit;font-size:11px;font-weight:700}
+.designer-face-switch button[aria-pressed=true]{background:#eee;color:#171717}
+.designer-tool-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.designer-tool-tabs button{min-width:0;min-height:48px;display:grid;place-content:center;gap:2px;background:#252628;color:#c5c5c5;border:1px solid #48494a;border-radius:12px;font-size:10px;font-weight:700;cursor:pointer}
+.designer-tool-tabs button span{font-size:17px;line-height:1}
+.designer-tool-tabs button[aria-pressed=true]{background:#eee;color:#151515;border-color:#eee}
+.designer-tool-panel{min-width:0;display:grid;gap:3px;padding:9px 10px;border:1px solid #444;border-radius:14px;background:#202123;min-height:106px;align-content:start}
+.designer-tool-header{display:flex;gap:8px;align-items:end;justify-content:space-between;margin-bottom:3px}
+.designer-tool-header .designer-label{flex:1;min-width:0;gap:3px}
+.designer-tool-header select{width:100%;min-height:40px;padding:6px 10px;font-size:12px}
+.designer-reset{min-height:40px;border:1px solid #666;border-radius:20px;background:transparent;color:#eee;font-size:11px;padding:0 12px}
+.designer-slider{display:grid;grid-template-columns:69px minmax(0,1fr) 43px;gap:7px;align-items:center;min-height:36px;color:#dedede;font-size:11px;font-weight:600}
+.designer-slider input{width:100%;min-width:0;height:32px;margin:0;accent-color:#eee;touch-action:pan-y}
+.designer-slider output{text-align:right;font-variant-numeric:tabular-nums;font-size:11px}
+.designer-tool-panel .color-options{min-height:48px;gap:13px;flex-wrap:wrap}
+.designer-tool-panel .color-option{width:35px;height:35px}
+.designer-order-details h3{margin:0;font-size:15px;color:inherit}
+.designer-editor .designer-preview-note{margin:0;overflow-wrap:anywhere}
+@media (max-width:600px){.designer-workspace{grid-template-columns:minmax(0,1fr)}.designer-section .designer-heading{margin-bottom:8px}.designer-section .designer-heading p{display:none}.designer-section .designer-heading h2{font-size:20px}.designer-editor .designer-stage{height:clamp(195px,31svh,280px)}}
+@media (min-width:760px){.designer-workspace{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}

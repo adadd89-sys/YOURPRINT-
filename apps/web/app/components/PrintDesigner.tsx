@@ -25,6 +25,7 @@ export function PrintDesigner() {
   const [placement, setPlacement] = useState("По центру груди");
   const [comment, setComment] = useState("");
   const [sending, setSending] = useState(false);
+  const [tool, setTool] = useState<"position" | "format" | "garment" | "color">("position");
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -43,6 +44,7 @@ export function PrintDesigner() {
       return;
     }
     setImage(file);
+    setTool("position");
     setMessage("");
   }
 
@@ -91,55 +93,46 @@ export function PrintDesigner() {
         <p>Загрузи изображение, выбери одежду и настрой расположение принта. Мы получим макет и свяжемся с тобой для подтверждения.</p>
       </div>
 
-      <div className="designer-layout">
-        <div className="designer-preview-wrap">
-          <div className="designer-preview">
+      <div className="designer-layout designer-workspace">
+        <div className="designer-preview-wrap designer-editor">
+          <div className="designer-preview designer-stage">
             <Garment3D garment={garment} color={color} previewUrl={previewUrl} placement={placement} position={position} width={printFormats[printFormat].width} height={printFormats[printFormat].height} rotation={rotation} horizontal={horizontal}/>
+            <label className="designer-quick-upload" aria-label="Загрузить или заменить принт">
+              <span>{image ? "↻ Заменить" : "+ Принт"}</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseImage}/>
+            </label>
+            <div className="designer-face-switch" aria-label="Сторона изделия">
+              <button type="button" aria-pressed={placement!=="Спина"} onClick={()=>setPlacement("По центру груди")}>Перед</button>
+              <button type="button" aria-pressed={placement==="Спина"} onClick={()=>setPlacement("Спина")}>Спина</button>
+            </div>
           </div>
-          <p className="designer-preview-note">Объёмный предварительный вид. Точное размещение и размер согласуем перед печатью.</p>
+          <div className="designer-tool-tabs" aria-label="Инструменты конструктора">
+            {([{id:"position",icon:"↔",label:"Положение"},{id:"format",icon:"□",label:"Размер"},{id:"garment",icon:"♧",label:"Одежда"},{id:"color",icon:"◉",label:"Цвет"}] as const).map(item=><button type="button" key={item.id} aria-pressed={tool===item.id} onClick={()=>setTool(item.id)}><span aria-hidden="true">{item.icon}</span>{item.label}</button>)}
+          </div>
+          <div className="designer-tool-panel">
+            {tool==="position" && <>
+              <div className="designer-tool-header"><label className="designer-label">Зона печати
+                <select value={placement} onChange={e=>setPlacement(e.target.value)}><option>По центру груди</option><option>Слева на груди</option><option>Спина</option><option>На левом плече</option><option>На правом плече</option><option>На рукаве</option></select>
+              </label><button className="designer-reset" type="button" onClick={()=>{setPosition(48);setHorizontal(0);setRotation(0);}}>Сброс</button></div>
+              <label className="designer-slider"><span>Высота</span><input aria-label="Высота принта" type="range" min="25" max="72" value={position} onChange={e=>setPosition(Number(e.target.value))}/><output>{position}%</output></label>
+              <label className="designer-slider"><span>Смещение</span><input aria-label="Горизонтальное смещение" type="range" min="-30" max="30" value={horizontal} onChange={e=>setHorizontal(Number(e.target.value))}/><output>{horizontal}%</output></label>
+              <label className="designer-slider"><span>Поворот</span><input aria-label="Поворот принта" type="range" min="-180" max="180" value={rotation} onChange={e=>setRotation(Number(e.target.value))}/><output>{rotation}°</output></label>
+            </>}
+            {tool==="format" && <div className="designer-label">Формат принта
+              <div className="print-format-options">{(Object.keys(printFormats) as (keyof typeof printFormats)[]).map(format=><button type="button" key={format} aria-pressed={printFormat===format} className={printFormat===format?"print-format-option active":"print-format-option"} onClick={()=>setPrintFormat(format)}><strong>{format}</strong><small>{printFormats[format].width} × {printFormats[format].height} см</small></button>)}</div>
+            </div>}
+            {tool==="garment" && <div className="designer-label">Выбери изделие
+              <div className="garment-options">{garments.map(item=><button type="button" key={item.id} aria-pressed={garment===item.id} className={garment===item.id?"garment-option active":"garment-option"} onClick={()=>setGarment(item.id)}>{item.label}</button>)}</div>
+            </div>}
+            {tool==="color" && <div className="designer-label">Цвет изделия
+              <div className="color-options">{[{value:"#eeeeeb",name:"Белый"},{value:"#222222",name:"Чёрный"},{value:"#777b80",name:"Серый"},{value:"#243b55",name:"Синий"},{value:"#754b3b",name:"Коричневый"}].map(item=><button type="button" key={item.value} title={item.name} aria-label={item.name} aria-pressed={color===item.value} className={color===item.value?"color-option active":"color-option"} style={{background:item.value}} onClick={()=>setColor(item.value)}/>)}</div>
+            </div>}
+          </div>
+          <p className="designer-preview-note">{image?image.name:"PNG, JPG или WEBP · до 15 МБ"} · Размер и размещение согласуем перед печатью.</p>
+          {message && !sending && <p className="designer-message" aria-live="polite">{message}</p>}
         </div>
-
-        <div className="designer-controls">
-          <label className="designer-label">1. Выбери изделие
-            <div className="garment-options">
-              {garments.map((item) => <button type="button" key={item.id} className={garment === item.id ? "garment-option active" : "garment-option"} onClick={() => setGarment(item.id)}>{item.label}</button>)}
-            </div>
-          </label>
-
-          <label className="designer-label">2. Цвет изделия
-            <div className="color-options">
-              {[{ value: "#eeeeeb", name: "Белый" }, { value: "#222222", name: "Чёрный" }, { value: "#777b80", name: "Серый" }, { value: "#243b55", name: "Синий" }, { value: "#754b3b", name: "Коричневый" }].map((item) => <button type="button" key={item.value} title={item.name} aria-label={item.name} className={color === item.value ? "color-option active" : "color-option"} style={{ background: item.value }} onClick={() => setColor(item.value)} />)}
-            </div>
-          </label>
-
-          <label className="designer-label">3. Загрузить изображение
-            <span className="designer-upload">＋ {image ? "Заменить изображение" : "Выбрать изображение"}
-              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseImage} />
-            </span>
-            <small className="designer-help">{image ? image.name : "PNG, JPG или WEBP · до 15 МБ"}</small>
-          </label>
-
-          <label className="designer-label">Расположение
-            <select value={placement} onChange={(e) => setPlacement(e.target.value)}>
-              <option>По центру груди</option><option>Слева на груди</option><option>Спина</option><option>На левом плече</option><option>На правом плече</option><option>На рукаве</option>
-            </select>
-          </label>
-
-          <div className="designer-label">4. Формат принта
-            <div className="print-format-options">
-              {(Object.keys(printFormats) as (keyof typeof printFormats)[]).map((format) => <button type="button" key={format} className={printFormat === format ? "print-format-option active" : "print-format-option"} onClick={() => setPrintFormat(format)}><strong>{format}</strong><small>{printFormats[format].width} × {printFormats[format].height} см</small></button>)}
-            </div>
-          </div>
-          <label className="designer-label">Положение по высоте · {position}%
-            <input type="range" min="25" max="72" value={position} onChange={(e) => setPosition(Number(e.target.value))} />
-          </label>
-
-          <label className="designer-label">Смещение по горизонтали · {horizontal}%
-            <input type="range" min="-30" max="30" value={horizontal} onChange={e=>setHorizontal(Number(e.target.value))}/>
-          </label>
-          <label className="designer-label">Поворот · {rotation}°
-            <input type="range" min="-180" max="180" value={rotation} onChange={e=>setRotation(Number(e.target.value))}/>
-          </label>
+        <div className="designer-controls designer-order-details">
+          <h3>Параметры заказа</h3>
           <div className="designer-fields">
             <label className="designer-label">Размер одежды
               <select value={size} onChange={(e) => setSize(e.target.value)}>{sizes.map((value) => <option key={value}>{value}</option>)}</select>
@@ -152,7 +145,7 @@ export function PrintDesigner() {
             <textarea rows={3} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Например: принт должен быть матовым..." />
           </label>
           <button type="button" className="designer-submit" onClick={() => void createOrder()} disabled={sending}>{sending ? "ОТПРАВЛЯЕМ…" : "ОТПРАВИТЬ МАКЕТ НА РАСЧЁТ ↗"}</button>
-          {message && <p className="designer-message" role="status">{message}</p>}
+          {message && <p className="designer-message">{message}</p>}
         </div>
       </div>
     </section>
