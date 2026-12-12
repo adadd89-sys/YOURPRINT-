@@ -198,20 +198,22 @@ export async function POST(request: NextRequest) {
   const fileRecords: { orderId: string; fileName: string; telegramFileId: string | null }[] = [];
   for (const file of files) {
     let fileId: string | null = null;
-    if (adminIds.length > 0) {
+    // Try administrators in turn: one unreachable chat must not block the others.
+    for (const senderId of adminIds) {
       fileId = await sendDocumentToAdmin(
-        adminIds[0],
+        senderId,
         token,
         file,
         `Макет к заказу YOURPRINT №${order.number}`
       ).catch(() => null);
+      if (!fileId) continue;
 
-      if (fileId) {
-        deliveredFiles += 1;
-        await Promise.all(adminIds.slice(1).map((id) =>
-          copyDocumentToAdmin(id, token, fileId!, `Макет к заказу YOURPRINT №${order.number}`).catch(() => false)
-        ));
-      }
+      deliveredFiles += 1;
+      const uploadedId = fileId;
+      await Promise.all(adminIds.filter((id) => id !== senderId).map((id) =>
+        copyDocumentToAdmin(id, token, uploadedId, `Макет к заказу YOURPRINT №${order.number}`).catch(() => false)
+      ));
+      break;
     }
     fileRecords.push({ orderId: order.id, fileName: file.name.slice(0, 255), telegramFileId: fileId });
   }

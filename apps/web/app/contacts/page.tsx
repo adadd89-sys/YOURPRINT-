@@ -1,5 +1,6 @@
 "use client";
 
+import { TopBar } from "../components/TopBar";
 import { useEffect, useState } from "react";
 
 type Settings = {
@@ -54,10 +55,7 @@ export default function ContactsPage() {
 
   return (
     <main className="page contacts-page">
-      <header className="contacts-topbar">
-        <a className="brand-logo-link" href="/" aria-label="YOURPRINT — главная"><img className="brand-logo" src="/yourprint-logo.svg" alt="YOURPRINT" /></a>
-        <a className="section-home-link" href="/">← В МАГАЗИН</a>
-      </header>
+      <TopBar title="Контакты" />
       <section className="contacts-hero">
         <p className="eyebrow">YOURPRINT / СВЯЗЬ</p>
         <h1>{settings.contactsTitle}</h1>

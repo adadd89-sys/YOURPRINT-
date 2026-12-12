@@ -133,14 +133,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const command = text.split(/\\s+/, 1)[0].split("@", 1)[0];
+  const command = text.split(/\s+/, 1)[0].split("@", 1)[0];
   const miniAppBaseUrl = process.env.MINI_APP_URL || request.nextUrl.origin;
 
   if (command === "/start") {
     await sendTelegramMessage(
       token,
       chatId,
-      "Добро пожаловать в YOURPRINT!\\n\\nЗдесь можно оформить заказ на DTF-печать, выбрать готовый макет или заказать разработку дизайна.",
+      "Добро пожаловать в YOURPRINT!\n\nЗдесь можно оформить заказ на DTF-печать, выбрать готовый макет или заказать разработку дизайна.",
       miniAppBaseUrl
     );
   } else if (command === "/help") {
