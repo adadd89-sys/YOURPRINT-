@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AdminOnlyCard } from "./components/AdminOnlyCard";
 import { Coin } from "./components/Coin";
 import { GarmentBackground } from "./components/GarmentBackground";
+import { GarmentCardImage } from "./components/GarmentCardImage";
 import { Greeting } from "./components/Greeting";
 import { Icon, type IconName } from "./components/Icon";
 import { Splash } from "./components/Splash";
@@ -15,9 +16,9 @@ const actions: { href: string; label: string; icon: IconName }[] = [
 ];
 
 const garments = [
-  { name: "Футболка", image: "/art/tee.svg" },
-  { name: "Худи", image: "/art/hoodie.svg" },
-  { name: "Свитшот", image: "/art/sweatshirt.svg" }
+  { name: "Футболка", kind: "tee" },
+  { name: "Худи", kind: "hoodie" },
+  { name: "Свитшот", kind: "sweatshirt" }
 ];
 
 export default function HomePage() {
@@ -47,7 +48,7 @@ export default function HomePage() {
       <div className="garment-cards">
         {garments.map((garment) => (
           <Link key={garment.name} href="/designer">
-            <img src={garment.image} alt="" />
+            <GarmentCardImage kind={garment.kind} />
             <span>{garment.name}</span>
           </Link>
         ))}
