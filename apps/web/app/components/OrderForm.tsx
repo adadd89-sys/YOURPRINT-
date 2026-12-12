@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 const sizes = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "Universal"];
 const acceptedExtensions = [".png", ".jpg", ".jpeg", ".webp", ".pdf", ".svg", ".tif", ".tiff", ".psd", ".ai"];
@@ -18,6 +18,8 @@ export function OrderForm() {
   const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
+
+  useEffect(()=>{const q=new URLSearchParams(window.location.search);const title=q.get("product");if(title){setProductName(title.slice(0,100));setDescription("Готовое изделие: "+title.slice(0,100));}},[]);
 
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;

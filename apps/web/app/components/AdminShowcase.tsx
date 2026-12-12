@@ -1,0 +1,12 @@
+"use client";
+import {useEffect,useState} from "react";
+type Product={id:string;title:string;active:boolean};
+type Review={id:string;author:string;rating:number;body:string;approved:boolean};
+export function AdminShowcase(){
+ const [products,setProducts]=useState<Product[]>([]),[reviews,setReviews]=useState<Review[]>([]),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
+ const headers=()=>({"x-telegram-init-data":window.Telegram?.WebApp?.initData||sessionStorage.getItem("yourprint_telegram_init_data")||""});
+ async function load(){try{const r=await fetch("/api/admin/showcase",{headers:headers(),cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error);setProducts(d.products);setReviews(d.reviews)}catch(e){setMessage(String(e))}}
+ useEffect(()=>{void load()},[]);
+ async function toggle(kind:string,id:string,visible:boolean){setBusy(true);try{const r=await fetch("/api/admin/showcase",{method:"PATCH",headers:{...headers(),"Content-Type":"application/json"},body:JSON.stringify({kind,id,visible})});if(!r.ok)throw Error("Не удалось сохранить");await load()}catch(e){setMessage(String(e))}finally{setBusy(false)}}
+ return <section><h2>Готовые изделия</h2><form className="order-form" onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;setBusy(true);try{const r=await fetch("/api/admin/showcase",{method:"POST",headers:headers(),body:new FormData(form)});const d=await r.json();if(!r.ok)throw Error(d.error);form.reset();setMessage("Изделие добавлено");await load()}catch(e){setMessage(String(e))}finally{setBusy(false)}}}><input name="title" placeholder="Название" maxLength={100} required/><textarea name="description" placeholder="Описание" maxLength={1500}/><input name="price" type="number" min="1" max="1000000" placeholder="Цена, ₽" required/><input name="sizes" placeholder="Размеры" required/><label>Фото до 2 МБ<input name="image" type="file" accept="image/png,image/jpeg,image/webp" required/></label><button className="cta" disabled={busy}>Добавить изделие</button></form>{products.map(p=><article key={p.id}><strong>{p.title}</strong> <button disabled={busy} onClick={()=>void toggle("product",p.id,!p.active)}>{p.active?"Скрыть":"Показать"}</button></article>)}<h2>Модерация отзывов</h2>{reviews.map(r=><article key={r.id}><strong>{r.author} · {r.rating}/5</strong><p>{r.body}</p><button disabled={busy} onClick={()=>void toggle("review",r.id,!r.approved)}>{r.approved?"Скрыть":"Опубликовать"}</button></article>)}<p role="status">{message}</p></section>
+}

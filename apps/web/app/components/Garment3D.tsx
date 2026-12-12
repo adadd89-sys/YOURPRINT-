@@ -5,7 +5,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DecalGeometry } from "three/addons/geometries/DecalGeometry.js";
 
-type Props = { garment: string; color: string; previewUrl: string; placement: string; position: number; width: number; height: number; rotation: number; horizontal: number };
+type PrintLayer = {previewUrl:string;placement:string;position:number;width:number;height:number;rotation:number;horizontal:number};
+type Props = { prints?:PrintLayer[]; garment: string; color: string; previewUrl: string; placement: string; position: number; width: number; height: number; rotation: number; horizontal: number };
 const assetPath: Record<string,string> = {"Футболка":"/models/tee.glb","Худи":"/models/hoodie.glb","Свитшот":"/models/sweatshirt.glb"};
 function normalize(root:THREE.Object3D){
   const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
@@ -18,7 +19,7 @@ function tint(root:THREE.Object3D,color:string){
 function dispose(root:THREE.Object3D){root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{for(const v of Object.values(m))if(v instanceof THREE.Texture)v.dispose();m.dispose();});}});}
 export function Garment3D(props:Props){
   const host=useRef<HTMLDivElement>(null);
-  const sceneRef=useRef<{scene:THREE.Scene;camera:THREE.PerspectiveCamera;controls:OrbitControls;model:THREE.Group;print:THREE.Mesh;texture:THREE.Texture|null}|null>(null);
+  const sceneRef=useRef<{scene:THREE.Scene;camera:THREE.PerspectiveCamera;controls:OrbitControls;model:THREE.Group;print:THREE.Mesh;texture:THREE.Texture|null;layers:THREE.Group}|null>(null);
   const [failed,setFailed]=useState(false);
   const [ready,setReady]=useState(false);
   const [loaded,setLoaded]=useState(false);
@@ -42,7 +43,7 @@ export function Garment3D(props:Props){
     const model=new THREE.Group();scene.add(model);
     const print=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({transparent:true,depthWrite:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2}));
     print.visible=false;scene.add(print);
-    sceneRef.current={scene,camera,controls,model,print,texture:null};
+    const layers=new THREE.Group();scene.add(layers);sceneRef.current={scene,camera,controls,model,print,texture:null,layers};
     const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
     const ro=new ResizeObserver(resize);ro.observe(el);resize();
     let frame=0;const draw=()=>{frame=requestAnimationFrame(draw);controls.update();renderer.render(scene,camera);};draw();setReady(true);
@@ -63,13 +64,13 @@ export function Garment3D(props:Props){
   useEffect(()=>{
     const s=sceneRef.current;if(!s)return;const m=s.print.material as THREE.MeshStandardMaterial;
     let active=true;s.print.visible=false;s.texture?.dispose();s.texture=null;m.map=null;m.needsUpdate=true;
-    if(props.previewUrl)new THREE.TextureLoader().load(props.previewUrl,t=>{if(!active){t.dispose();return;}t.colorSpace=THREE.SRGBColorSpace;s.texture=t;m.map=t;m.needsUpdate=true;s.print.visible=loaded;},undefined,()=>{if(active)s.print.visible=false;});
+    if(!props.prints&&props.previewUrl)new THREE.TextureLoader().load(props.previewUrl,t=>{if(!active){t.dispose();return;}t.colorSpace=THREE.SRGBColorSpace;s.texture=t;m.map=t;m.needsUpdate=true;s.print.visible=loaded;},undefined,()=>{if(active)s.print.visible=false;});
     return()=>{active=false;};
-  },[ready,loaded,props.previewUrl]);
+  },[ready,loaded,props.previewUrl,!!props.prints]);
   useEffect(()=>{
     const s=sceneRef.current;if(!s)return;
     s.print.visible=false;
-    if(!loaded)return;
+    if(!loaded||props.prints)return;
     const back=props.placement==="Спина", sleeve=props.placement.includes("плече")||props.placement==="На рукаве";
     const side=props.placement==="На правом плече"?1:-1;
     const sign=back?-1:1;
@@ -87,6 +88,27 @@ export function Garment3D(props:Props){
     s.print.geometry=new DecalGeometry(hit.object,hit.point,orientation,new THREE.Vector3(props.width/50,props.height/50,.12));
     s.print.visible=!!s.texture;
   },[ready,loaded,props.placement,props.position,props.width,props.height,props.rotation,props.horizontal,props.garment]);
+  const layerKey=JSON.stringify(props.prints?.map(({previewUrl,placement,position,width,height,rotation,horizontal})=>({previewUrl,placement,position,width,height,rotation,horizontal}))||[]);
+  useEffect(()=>{
+    const s=sceneRef.current;if(!s||!loaded)return;
+    const items=JSON.parse(layerKey) as PrintLayer[];let active=true;
+    items.forEach((p,i)=>{
+      const back=p.placement==="Спина",sleeve=p.placement.includes("плече")||p.placement==="На рукаве";
+      const side=p.placement==="На правом плече"?1:-1,sign=back?-1:1;
+      const x=(sleeve?side*.57:p.placement==="Слева на груди"?-.19:0)+p.horizontal/200;
+      const y=sleeve?.30:(50-p.position)/65-(props.garment==="Худи"?.18:0);
+      const hit=new THREE.Raycaster(new THREE.Vector3(x,y,sign*3),new THREE.Vector3(0,0,-sign)).intersectObject(s.model,true).find(h=>h.object instanceof THREE.Mesh&&h.face);
+      if(!hit||!(hit.object instanceof THREE.Mesh)||!hit.face)return;
+      const normal=hit.face.normal.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).normalize();
+      if(normal.z*sign<0)normal.negate();
+      const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),normal);
+      q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),p.rotation*Math.PI/180));
+      const mesh=new THREE.Mesh(new DecalGeometry(hit.object,hit.point,new THREE.Euler().setFromQuaternion(q),new THREE.Vector3(p.width/50,p.height/50,.12)),new THREE.MeshStandardMaterial({transparent:true,depthWrite:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2-i,polygonOffsetUnits:-2-i}));
+      mesh.visible=false;mesh.renderOrder=i+1;s.layers.add(mesh);
+      new THREE.TextureLoader().load(p.previewUrl,t=>{if(!active){t.dispose();return;}t.colorSpace=THREE.SRGBColorSpace;mesh.material.map=t;mesh.material.needsUpdate=true;mesh.visible=true;});
+    });
+    return()=>{active=false;for(const child of [...s.layers.children]){s.layers.remove(child);dispose(child);}};
+  },[ready,loaded,layerKey,props.garment]);
   useEffect(()=>{const s=sceneRef.current;if(!s)return;const back=props.placement==="Спина";s.camera.position.set(0,.15,back?-3.8:3.8);s.controls.update();},[ready,props.placement]);
   return <div style={{position:"relative",width:"100%",height:"100%",minHeight:0}}>
     <div ref={host} aria-label="Интерактивная 3D-модель одежды" style={{width:"100%",height:"100%"}}/>
