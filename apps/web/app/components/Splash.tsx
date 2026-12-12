@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { StudioProduct } from "./StudioProduct";
+import { Coin } from "./Coin";
 import { GarmentBackground } from "./GarmentBackground";
 
 const seenKey = "yourprint_splash_v2_seen";
@@ -25,7 +25,7 @@ export function Splash() {
   return (
     <section className="splash">
       <GarmentBackground />
-      <div className="studio-splash-brand"><strong className="studio-wordmark">YOURPRINT</strong><small>ДИЗАЙН · ПЕЧАТЬ · ОДЕЖДА</small></div><div className="splash-stage studio-splash-stage"><div className="studio-orbit"/><StudioProduct kind="hoodie" className="studio-splash-garment"/></div>
+      <div className="studio-splash-brand"><strong className="studio-wordmark">YOURPRINT</strong><small>ДИЗАЙН · ПЕЧАТЬ · ОДЕЖДА</small></div><div className="splash-stage studio-splash-stage"><div className="studio-orbit"/><Coin size={260} /></div>
       <p className="studio-splash-title">СОЗДАВАЙ<br/>СВОЙ СТИЛЬ</p><p className="studio-splash-sub">ОДЕЖДА С ТВОИМ ДИЗАЙНОМ</p>
       <button type="button" className="cta" onClick={start}>Начать</button>
     </section>
