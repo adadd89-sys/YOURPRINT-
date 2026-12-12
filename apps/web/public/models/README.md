@@ -1,0 +1,1 @@
+Source: Mint CC0 1.0 models: https://mint.gg/free-3d-models/white-crew-neck-t-shirt ; https://mint.gg/free-3d-models/white-hoodie ; https://mint.gg/free-3d-models/crewneck-sweatshirt . Downloaded at build time and hosted locally. Preview dimensions are approximate, not production calibrated.

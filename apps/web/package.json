@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node ../../scripts/fetch-garments.mjs && next dev",
+    "build": "node ../../scripts/fetch-garments.mjs && next build",
     "start": "next start",
-    "build:cloudflare": "opennextjs-cloudflare build"
+    "build:cloudflare": "node ../../scripts/fetch-garments.mjs && opennextjs-cloudflare build"
   },
   "dependencies": {
     "next": "^15.5.6",
