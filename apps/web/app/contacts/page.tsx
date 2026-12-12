@@ -20,7 +20,7 @@ type Settings = {
 const defaults: Settings = {
   contactsTitle: "Контакты",
   contactsIntro: "Свяжитесь с нами — поможем с заказом и ответим на вопросы.",
-  phone: "+7 995 287 7721", telegram: "@olyaisa21", telegramChannel: "https://t.me/yourprintkzn", address: "", workingHours: "",
+  phone: "+7 999 169 1202", telegram: "@yourprint_kzn", telegramChannel: "https://t.me/yourprintkzn", address: "", workingHours: "",
   instagram: "", vk: "", website: "", extraInfo: ""
 };
 
