@@ -1,6 +1,7 @@
 "use client";
 
-import { ChangeEvent, CSSProperties, useEffect, useState } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
+import { Garment3D } from "./Garment3D";
 
 const sizes = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 const printFormats = { A5: { width: 14.8, height: 21 }, A4: { width: 21, height: 29.7 }, A3: { width: 29.7, height: 42 } } as const;
@@ -19,6 +20,8 @@ export function PrintDesigner() {
   const [previewUrl, setPreviewUrl] = useState("");
   const [printFormat, setPrintFormat] = useState<keyof typeof printFormats>("A4");
   const [position, setPosition] = useState(48);
+  const [rotation, setRotation] = useState(0);
+  const [horizontal, setHorizontal] = useState(0);
   const [placement, setPlacement] = useState("По центру груди");
   const [comment, setComment] = useState("");
   const [sending, setSending] = useState(false);
@@ -62,6 +65,8 @@ export function PrintDesigner() {
         `Расположение: ${placement}`,
         `Формат принта: ${printFormat} — ${printFormats[printFormat].width} × ${printFormats[printFormat].height} см (ширина × высота)`,
         `Положение принта: ${position}%`,
+        `Горизонтальное смещение: ${horizontal}%`,
+        `Поворот: ${rotation}°`,
         comment.trim()
       ].filter(Boolean).join("\n"));
       form.append("files", image, image.name);
@@ -78,9 +83,6 @@ export function PrintDesigner() {
     }
   }
 
-  const isHoodie = garment === "Худи";
-  const isSweatshirt = garment === "Свитшот";
-
   return (
     <section className="designer-section" id="designer">
       <div className="designer-heading">
@@ -91,52 +93,10 @@ export function PrintDesigner() {
 
       <div className="designer-layout">
         <div className="designer-preview-wrap">
-          <div className={`designer-preview${placement.includes("плече") ? " preview-shoulder" : ""}`} style={{ "--garment-color": color } as CSSProperties}>
-            <svg className={`garment-svg garment-${isHoodie ? "hoodie" : isSweatshirt ? "sweatshirt" : "tee"}`} viewBox="0 0 320 340" role="img" aria-label={garment}>
-              <defs>
-                <linearGradient id="fabricBase" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".25" /><stop offset=".32" stopColor="#fff" stopOpacity=".06" /><stop offset=".68" stopColor="#000" stopOpacity=".08" /><stop offset="1" stopColor="#000" stopOpacity=".3" /></linearGradient>
-                <linearGradient id="fabricShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#000" stopOpacity=".22" /><stop offset=".22" stopColor="#fff" stopOpacity=".1" /><stop offset=".5" stopColor="#fff" stopOpacity=".03" /><stop offset="1" stopColor="#000" stopOpacity=".2" /></linearGradient>
-                <filter id="fabricShadow" x="-30%" y="-20%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="5" /><feOffset dy="7" /><feComponentTransfer><feFuncA type="linear" slope=".35" /></feComponentTransfer><feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-              </defs>
-              <g filter="url(#fabricShadow)">
-                {isHoodie ? (
-                  <>
-                    <path className="garment-piece" d="M111 61 78 70 48 112 68 174 82 158 78 302 Q160 321 242 302 L238 158 252 174 272 112 242 70 209 61 194 87 Q160 116 126 87Z" />
-                    <path className="garment-detail" d="M111 61 Q111 112 160 119 Q209 112 209 61 L194 24 Q160 -2 126 24Z" />
-                    <path className="garment-line" d="M126 26 Q128 76 160 89 Q192 76 194 26 M160 89 160 117" />
-                    <path className="garment-detail" d="M126 220 Q160 232 194 220 L205 275 Q160 294 115 275Z" />
-                    <path className="garment-line" d="M126 220 Q160 232 194 220 M142 220 145 270 M178 220 175 270 M91 285 Q160 306 229 285" />
-                  </>
-                ) : isSweatshirt ? (
-                  <>
-                    <path className="garment-piece" d="M111 52 78 67 48 108 68 168 82 152 78 291 Q160 310 242 291 L238 152 252 168 272 108 242 67 209 52 Q205 104 160 111 Q115 104 111 52Z" />
-                    <path className="garment-detail" d="M111 52 Q112 104 160 111 Q208 104 209 52 Q205 78 160 83 Q115 78 111 52Z" />
-                    <path className="garment-detail" d="M89 280 Q160 300 231 280 L230 305 Q160 326 90 305Z M52 159 65 165 77 151 86 157 75 181 60 185Z M268 159 255 165 243 151 234 157 245 181 260 185Z" />
-                    <path className="garment-line" d="M111 52 Q112 104 160 111 Q208 104 209 52 M78 291 Q160 310 242 291" />
-                  </>
-                ) : (
-                  <>
-                    <path className="garment-piece" d="M111 52 78 67 48 108 68 168 82 152 78 302 Q160 321 242 302 L238 152 252 168 272 108 242 67 209 52 Q205 104 160 111 Q115 104 111 52Z" />
-                    <path className="garment-detail" d="M111 52 Q112 104 160 111 Q208 104 209 52 Q205 78 160 83 Q115 78 111 52Z" />
-                    <path className="garment-line" d="M111 52 Q112 104 160 111 Q208 104 209 52 M78 302 Q160 321 242 302" />
-                  </>
-                )}
-                <path className="garment-highlight" d="M105 67 83 78 43 112 58 151 M215 67 237 78 277 112 262 151 M101 132 103 280 M219 132 217 280" />
-              </g>
-            </svg>            {previewUrl ? <div className="designer-artwork-frame" style={{
-              width: `${(printFormats[printFormat].width / 29.7) * 47}%`,
-              aspectRatio: `${printFormats[printFormat].width} / ${printFormats[printFormat].height}`,
-              top: placement === "На левом плече" ? "66%" : placement === "На правом плече" ? "34%" : placement === "На рукаве" ? "43%" : placement === "Слева на груди" || placement === "Спина" ? "47%" : position + "%",
-              left: placement.includes("плече") ? "19%" : placement === "На рукаве" ? "24%" : placement === "Слева на груди" ? "40%" : "50%"
-            }}>
-              <img className="designer-artwork" src={previewUrl} alt="Предпросмотр принта" />
-              <div className="artwork-measure-grid" style={{ "--grid-x-step": `${100 / printFormats[printFormat].width}%`, "--grid-y-step": `${100 / printFormats[printFormat].height}%` } as CSSProperties} />
-              <span className="artwork-measure-width">{printFormats[printFormat].width} см</span>
-              <span className="artwork-measure-height">{printFormats[printFormat].height} см</span>
-            </div> : <div className="designer-placeholder">ТВОЙ<br/>ДИЗАЙН</div>}
-            <span className="preview-label">ПРЕДВАРИТЕЛЬНЫЙ ВИД</span>
+          <div className="designer-preview">
+            <Garment3D garment={garment} color={color} previewUrl={previewUrl} placement={placement} position={position} width={printFormats[printFormat].width} height={printFormats[printFormat].height} rotation={rotation} horizontal={horizontal}/>
           </div>
-          <p className="designer-preview-note">Предпросмотр схематичный. Итоговый размер и размещение согласуем перед печатью.</p>
+          <p className="designer-preview-note">Объёмный предварительный вид. Точное размещение и размер согласуем перед печатью.</p>
         </div>
 
         <div className="designer-controls">
@@ -174,6 +134,12 @@ export function PrintDesigner() {
             <input type="range" min="25" max="72" value={position} onChange={(e) => setPosition(Number(e.target.value))} />
           </label>
 
+          <label className="designer-label">Смещение по горизонтали · {horizontal}%
+            <input type="range" min="-30" max="30" value={horizontal} onChange={e=>setHorizontal(Number(e.target.value))}/>
+          </label>
+          <label className="designer-label">Поворот · {rotation}°
+            <input type="range" min="-180" max="180" value={rotation} onChange={e=>setRotation(Number(e.target.value))}/>
+          </label>
           <div className="designer-fields">
             <label className="designer-label">Размер одежды
               <select value={size} onChange={(e) => setSize(e.target.value)}>{sizes.map((value) => <option key={value}>{value}</option>)}</select>
