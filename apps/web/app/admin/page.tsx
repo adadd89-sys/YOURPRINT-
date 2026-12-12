@@ -7,6 +7,8 @@ import { AdminInsights } from "../components/AdminInsights";
 import { AdminContacts } from "../components/AdminContacts";
 import { AdminNotifications } from "../components/AdminNotifications";
 
+import {AdminShowcase} from "../components/AdminShowcase";
+
 type AccessState = "loading" | "allowed" | "denied" | "outside" | "error";
 
 declare global {
@@ -18,7 +20,7 @@ declare global {
 export default function AdminPage() {
   const [access, setAccess] = useState<AccessState>("loading");
   const [errorMessage, setErrorMessage] = useState("");
-  const [activeTab, setActiveTab] = useState<"orders" | "insights" | "promos" | "contacts" | "notifications">("insights");
+  const [activeTab, setActiveTab] = useState<"orders" | "insights" | "promos" | "contacts" | "notifications" | "showcase">("insights");
 
   useEffect(() => {
     const webApp = window.Telegram?.WebApp;
@@ -63,8 +65,8 @@ export default function AdminPage() {
         <button type="button" className={activeTab === "promos" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("promos")}>Промокоды</button>
         <button type="button" className={activeTab === "contacts" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("contacts")}>Контакты</button>
         <button type="button" className={activeTab === "notifications" ? "admin-tab active" : "admin-tab"} onClick={() => setActiveTab("notifications")}>Уведомления</button>
-      </nav>
-      {activeTab === "orders" ? <AdminOrders /> : activeTab === "insights" ? <AdminInsights /> : activeTab === "promos" ? <AdminPromoCodes /> : activeTab === "contacts" ? <AdminContacts /> : <AdminNotifications />}
+      <button type="button" className={activeTab==="showcase"?"admin-tab active":"admin-tab"} onClick={()=>setActiveTab("showcase")}>Изделия и отзывы</button></nav>
+      {activeTab === "orders" ? <AdminOrders /> : activeTab === "insights" ? <AdminInsights /> : activeTab === "promos" ? <AdminPromoCodes /> : activeTab === "contacts" ? <AdminContacts /> : activeTab==="showcase" ? <AdminShowcase/> : <AdminNotifications />}
     </main>
   );
 }
