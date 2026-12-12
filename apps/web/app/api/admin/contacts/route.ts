@@ -4,14 +4,14 @@ import { requireAdmin } from "../../../../lib/admin-auth";
 export const runtime = "nodejs";
 
 const fields = [
-  "contactsTitle", "contactsIntro", "phone", "telegram", "address",
+  "contactsTitle", "contactsIntro", "phone", "telegram", "telegramChannel", "address",
   "workingHours", "instagram", "vk", "website", "extraInfo"
 ] as const;
 
 const defaults = {
   contactsTitle: "Контакты",
   contactsIntro: "Свяжитесь с нами — поможем с заказом и ответим на вопросы.",
-  phone: "", telegram: "", address: "", workingHours: "",
+  phone: "+7 995 287 7721", telegram: "@olyaisa21", telegramChannel: "https://t.me/yourprintkzn", address: "", workingHours: "",
   instagram: "", vk: "", website: "", extraInfo: ""
 };
 

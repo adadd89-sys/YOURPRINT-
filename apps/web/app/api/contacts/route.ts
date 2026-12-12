@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const defaults = {
   contactsTitle: "Контакты",
   contactsIntro: "Свяжитесь с нами — поможем с заказом и ответим на вопросы.",
-  phone: "", telegram: "", address: "", workingHours: "",
+  phone: "+7 995 287 7721", telegram: "@olyaisa21", telegramChannel: "https://t.me/yourprintkzn", address: "", workingHours: "",
   instagram: "", vk: "", website: "", extraInfo: ""
 };
 
@@ -16,7 +16,7 @@ export async function GET() {
   const settings = await prisma.siteSettings.findUnique({
     where: { id: "contacts" },
     select: {
-      contactsTitle: true, contactsIntro: true, phone: true, telegram: true,
+      contactsTitle: true, contactsIntro: true, phone: true, telegram: true, telegramChannel: true,
       address: true, workingHours: true, instagram: true, vk: true,
       website: true, extraInfo: true
     }
