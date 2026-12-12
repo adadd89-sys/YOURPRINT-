@@ -63,7 +63,7 @@ export function PrintDesigner() {
         `Формат принта: ${printFormat} — ${printFormats[printFormat].width} × ${printFormats[printFormat].height} см (ширина × высота)`,
         `Положение принта: ${position}%`,
         comment.trim()
-      ].filter(Boolean).join("\\n"));
+      ].filter(Boolean).join("\n"));
       form.append("files", image, image.name);
       const response = await fetch("/api/orders", { method: "POST", body: form });
       const result = await response.json();

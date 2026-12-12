@@ -30,11 +30,9 @@ export function AdminOnlyCard() {
   if (!isAdmin) return null;
 
   return (
-    <a className="hub-card" href="/admin">
-      <span className="hub-card-top"><b>⚙</b></span>
-      <strong>Администрирование</strong>
-      <small>Управление заказами и магазином</small>
-      <span className="hub-arrow">ОТКРЫТЬ ↗</span>
+    <a className="admin-row" href="/admin">
+      <span>Администрирование<small>Управление заказами и магазином</small></span>
+      <b aria-hidden="true">→</b>
     </a>
   );
 }

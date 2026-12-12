@@ -1,12 +1,10 @@
+import { TopBar } from "../components/TopBar";
 import { PrintDesigner } from "../components/PrintDesigner";
 
 export default function DesignerPage() {
   return (
     <main className="page">
-      <header className="topbar">
-        <a className="logo" href="/">YOURPRINT<span>.</span></a>
-        <a className="section-home-link" href="/">← В ГЛАВНОЕ МЕНЮ</a>
-      </header>
+      <TopBar title="Конструктор" />
       <PrintDesigner />
     </main>
   );

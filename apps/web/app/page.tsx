@@ -1,47 +1,65 @@
-import { TelegramSession } from "./components/TelegramSession";
+import Link from "next/link";
 import { AdminOnlyCard } from "./components/AdminOnlyCard";
+import { Greeting } from "./components/Greeting";
+import { Icon, type IconName } from "./components/Icon";
+import { Splash } from "./components/Splash";
+import { TelegramSession } from "./components/TelegramSession";
+import { Wordmark } from "./components/Wordmark";
 
-const sections = [
-  { number: "01", icon: "✳", title: "Конструктор принта", description: "Загрузи изображение и настрой его на одежде", href: "/designer" },
-  { number: "02", icon: "↗", title: "Оформить заказ", description: "Отправь готовый макет или опиши идею", href: "/order" },
-  { number: "03", icon: "◎", title: "Личный кабинет", description: "Все твои заказы, статусы и история", href: "/account" },
-  { number: "04", icon: "?", title: "Как это работает", description: "От идеи до готовой вещи — в несколько шагов", href: "#how-it-works" },
-  { number: "05", icon: "✉", title: "Контакты", description: "Связаться с нами и узнать подробности", href: "/contacts" },
+const actions: { href: string; label: string; icon: IconName }[] = [
+  { href: "/designer", label: "Макет", icon: "shirt" },
+  { href: "/account", label: "Заказы", icon: "list" },
+  { href: "#how-it-works", label: "Как это", icon: "info" },
+  { href: "/contacts", label: "Контакты", icon: "chat" }
+];
+
+const garments = [
+  { name: "Футболка", image: "/art/tee.svg" },
+  { name: "Худи", image: "/art/hoodie.svg" },
+  { name: "Свитшот", image: "/art/sweatshirt.svg" }
 ];
 
 export default function HomePage() {
   return (
-    <main className="page">
-      <section className="hero">
-        <p className="eyebrow">ПЕЧАТЬ, КОТОРАЯ ВЫДЕЛЯЕТ</p>
-        <div className="hero-brand-row">
-          <h1>ТВОЯ ИДЕЯ.<br /><span>ТВОЙ ПРИНТ.</span></h1>
-          <img className="hero-brand-mark" src="/yourprint-logo.svg" alt="YOURPRINT" />
-        </div>
-        <p className="intro">Создавай уникальную одежду со своим дизайном. Загрузи изображение, выбери изделие — остальное сделаем мы.</p>
+    <main className="page home">
+      <Splash />
+      <header className="home-header">
+        <Wordmark />
+        <Link className="icon-button" href="/contacts" aria-label="Контакты"><Icon name="chat" /></Link>
+      </header>
+      <section className="greeting">
+        <Greeting />
+        <p>Печатаем твои идеи на одежде. DTF-печать по готовому макету или с разработкой дизайна.</p>
         <TelegramSession />
       </section>
-      <section className="section-hub" aria-label="Разделы YOURPRINT">
-        <div className="hub-heading"><span className="section-kicker">YOURPRINT / МЕНЮ</span><h2>Что будем делать?</h2></div>
-        <div className="hub-grid">
-          {sections.map((section) => (
-            <a className="hub-card" href={section.href} key={section.number}>
-              <span className="hub-card-top"><b>{section.icon}</b></span>
-              <strong>{section.title}</strong><small>{section.description}</small><span className="hub-arrow">ОТКРЫТЬ ↗</span>
-            </a>
-          ))}
-          <AdminOnlyCard />
-        </div>
-      </section>
+      <img className="banner" src="/art/banner.svg" alt="" />
+      <Link className="cta" href="/order">Оформить заказ →</Link>
+      <nav className="quick-actions">
+        {actions.map((action) => (
+          <Link key={action.href} href={action.href}>
+            <span><Icon name={action.icon} /></span>
+            {action.label}
+          </Link>
+        ))}
+      </nav>
+      <h2 className="home-title">На чём печатаем</h2>
+      <div className="garment-cards">
+        {garments.map((garment) => (
+          <Link key={garment.name} href="/designer">
+            <img src={garment.image} alt="" />
+            <span>{garment.name}</span>
+          </Link>
+        ))}
+      </div>
+      <AdminOnlyCard />
       <section className="how-section" id="how-it-works">
-        <span className="section-kicker">ПРОСТОЙ ПРОЦЕСС</span><h2>От идеи до готовой вещи</h2>
+        <h2>От идеи до готовой вещи</h2>
         <div className="how-steps">
           <div><b>01</b><strong>Выбери изделие</strong><p>Футболка, худи или свитшот.</p></div>
           <div><b>02</b><strong>Подготовь принт</strong><p>Загрузи свою картинку или отправь готовый макет.</p></div>
           <div><b>03</b><strong>Согласуй заказ</strong><p>Мы уточним детали, стоимость и сроки в Telegram.</p></div>
         </div>
       </section>
-      <footer><span>YOURPRINT</span><span>DTF • КАЧЕСТВО • ДЕТАЛИ</span></footer>
     </main>
   );
 }
