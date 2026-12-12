@@ -88,7 +88,7 @@ export function Garment3D(props:Props){
     s.print.visible=!!s.texture;
   },[ready,loaded,props.placement,props.position,props.width,props.height,props.rotation,props.horizontal,props.garment]);
   useEffect(()=>{const s=sceneRef.current;if(!s)return;const back=props.placement==="Спина";s.camera.position.set(0,.15,back?-3.8:3.8);s.controls.update();},[ready,props.placement]);
-  return <div style={{position:"relative",width:"100%",height:340,minHeight:280}}>
+  return <div style={{position:"relative",width:"100%",height:"100%",minHeight:0}}>
     <div ref={host} aria-label="Интерактивная 3D-модель одежды" style={{width:"100%",height:"100%"}}/>
     {(failed||assetError)?<p role="alert" style={{position:"absolute",inset:"35% 12%",textAlign:"center"}}>Не удалось загрузить 3D-модель. Параметры принта можно настроить ниже.</p>:!loaded?<p role="status" style={{position:"absolute",inset:"35% 12%",textAlign:"center"}}>Загрузка модели…</p>:<span style={{position:"absolute",bottom:8,left:0,right:0,textAlign:"center",fontSize:11,pointerEvents:"none"}}>Вращай пальцем · масштаб двумя пальцами</span>}
   </div>;
