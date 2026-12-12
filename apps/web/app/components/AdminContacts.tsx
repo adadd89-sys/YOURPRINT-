@@ -20,7 +20,7 @@ type Settings = {
 const emptySettings: Settings = {
   contactsTitle: "Контакты",
   contactsIntro: "Свяжитесь с нами — поможем с заказом и ответим на вопросы.",
-  phone: "+7 995 287 7721", telegram: "@olyaisa21", telegramChannel: "https://t.me/yourprintkzn", address: "", workingHours: "",
+  phone: "+7 999 169 1202", telegram: "@yourprint_kzn", telegramChannel: "https://t.me/yourprintkzn", address: "", workingHours: "",
   instagram: "", vk: "", website: "", extraInfo: ""
 };
 
@@ -28,7 +28,7 @@ const fields: { key: keyof Settings; label: string; placeholder: string; multili
   { key: "contactsTitle", label: "Заголовок страницы", placeholder: "Контакты" },
   { key: "contactsIntro", label: "Текст под заголовком", placeholder: "Напишите нам — поможем с заказом", multiline: true },
   { key: "phone", label: "Телефон", placeholder: "+7 900 000-00-00" },
-  { key: "telegram", label: "Telegram для связи", placeholder: "@olyaisa21" },
+  { key: "telegram", label: "Telegram для связи", placeholder: "@yourprint_kzn" },
   { key: "telegramChannel", label: "Telegram-канал", placeholder: "https://t.me/yourprintkzn" },
   { key: "address", label: "Адрес", placeholder: "Город, улица, дом", multiline: true },
   { key: "workingHours", label: "График работы", placeholder: "Пн–Пт, 10:00–19:00", multiline: true },
