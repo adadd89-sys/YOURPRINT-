@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminOnlyCard } from "./components/AdminOnlyCard";
 import { Coin } from "./components/Coin";
+import { GarmentBackground } from "./components/GarmentBackground";
 import { Greeting } from "./components/Greeting";
 import { Icon, type IconName } from "./components/Icon";
 import { Splash } from "./components/Splash";
@@ -24,6 +25,7 @@ export default function HomePage() {
     <main className="page home">
       <Splash />
       <header className="home-coin">
+        <GarmentBackground />
         <Coin size={190} />
       </header>
       <section className="greeting">
