@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
 
-type Render = { kind: string; url: string };
+type Render = { kind: string; variant: number; url: string };
 let cache: Promise<Render[]> | undefined;
 
 async function renderGarments(): Promise<Render[]> {
@@ -41,20 +41,20 @@ async function renderGarments(): Promise<Render[]> {
       pivot.scale.setScalar(scale);
       scene.add(pivot);
       try {
-        for (const variant of [0, 1, 2]) {
-          pivot.rotation.set(.04, [-.35, .48, 2.85][variant], 0);
+        for (const variant of [0, 1, 2, 3]) {
+          pivot.rotation.set(.04, [-.35, .48, 2.85, 0][variant], 0);
           root.traverse(obj => {
             if (!(obj instanceof THREE.Mesh)) return;
             for (const m of Array.isArray(obj.material) ? obj.material : [obj.material]) {
               if (m instanceof THREE.MeshStandardMaterial) {
-                m.color.set(["#dddddd", "#777777", "#a9a9a9"][variant]);
+                m.color.set(["#dddddd", "#777777", "#a9a9a9", "#eeeeeb"][variant]);
                 m.roughness = Math.max(.75, m.roughness);
                 m.metalness = 0;
               }
             }
           });
           renderer.render(scene, camera);
-          result.push({ kind, url: renderer.domElement.toDataURL("image/png") });
+          result.push({ kind, variant, url: renderer.domElement.toDataURL("image/png") });
         }
       } finally {
         scene.remove(pivot);
@@ -74,7 +74,7 @@ async function renderGarments(): Promise<Render[]> {
     renderer.forceContextLoss();
   }
 }
-function getRenders() {
+export function getRenders() {
   if (!cache) cache = renderGarments().catch(error => { cache = undefined; throw error; });
   return cache;
 }
@@ -82,7 +82,7 @@ export function GarmentBackground() {
   const [images, setImages] = useState<Render[]>([]);
   useEffect(() => {
     let active = true;
-    getRenders().then(items => { if (active) setImages(items); }).catch(() => { /* Keep clean dark background if WebGL unavailable. */ });
+    getRenders().then(items => { if (active) setImages(items.filter(item=>item.variant!==3)); }).catch(() => { /* Keep clean dark background if WebGL unavailable. */ });
     return () => { active = false; };
   }, []);
   return <div className="logo-garments realistic-logo-garments" aria-hidden="true">
