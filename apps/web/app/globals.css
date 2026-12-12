@@ -1235,3 +1235,16 @@ h1, h2, h3, h4 { letter-spacing: 0; font-weight: 400; }
 .designer-editor .designer-preview-note{margin:0;overflow-wrap:anywhere}
 @media (max-width:600px){.designer-workspace{grid-template-columns:minmax(0,1fr)}.designer-section .designer-heading{margin-bottom:8px}.designer-section .designer-heading p{display:none}.designer-section .designer-heading h2{font-size:20px}.designer-editor .designer-stage{height:clamp(195px,31svh,280px)}}
 @media (min-width:760px){.designer-workspace{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+
+/* Monochrome apparel collage behind the original spinning brand coin. */
+.home-coin { position:relative; isolation:isolate; overflow:hidden; border-radius:20px; }
+.splash { isolation:isolate; overflow:hidden; }
+.logo-garments { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; user-select:none; }
+.logo-garments img { position:absolute; left:var(--gx); top:var(--gy); width:var(--gs); height:auto; opacity:.34; filter:grayscale(1) brightness(.9); transform:translate(-50%,-50%) rotate(var(--gr)); animation:garment-bg-drift 9s ease-in-out infinite; animation-delay:var(--gd); }
+.logo-garments::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 46%,rgba(28,29,31,.85) 0%,rgba(28,29,31,.52) 25%,transparent 66%),linear-gradient(0deg,#1c1d1f 0%,transparent 22%); }
+.home-coin .logo-garments img { width:calc(var(--gs)*.74); opacity:.30; }
+.home-coin .logo-garments img:nth-child(n+16) { display:none; }
+.home-coin .logo-garments img:nth-child(-n+15) { top:calc(var(--gy)*2); }
+.home-coin .coin,.splash-stage,.splash .slogan,.splash .cta { position:relative; z-index:1; }
+@keyframes garment-bg-drift { 0%,100% { transform:translate(-50%,-50%) rotate(var(--gr)); } 50% { transform:translate(-50%,calc(-50% - 7px)) rotate(var(--gr)); } }
+@media(prefers-reduced-motion:reduce){.logo-garments img{animation:none;}}
