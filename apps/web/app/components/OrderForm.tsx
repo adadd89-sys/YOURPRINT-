@@ -12,6 +12,7 @@ export function OrderForm() {
   const [productName, setProductName] = useState("Футболка");
   const [size, setSize] = useState("M");
   const [quantity, setQuantity] = useState(1);
+  const [delivery,setDelivery]=useState("Согласовать в Telegram");
   const [description, setDescription] = useState("");
   const [promoCode, setPromoCode] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -53,7 +54,7 @@ export function OrderForm() {
       body.set("productName", productName);
       body.set("size", size);
       body.set("quantity", String(quantity));
-      body.set("description", description);
+      body.set("description", [description, "Получение: "+delivery].filter(Boolean).join("\n"));
       body.set("promoCode", promoCode);
       files.forEach((file) => body.append("files", file, file.name));
 
@@ -98,15 +99,9 @@ export function OrderForm() {
         <input value={productName} onChange={e => setProductName(e.target.value)} maxLength={100} required />
       </label>
 
-      <label className="field-label">Размер
-        <select value={size} onChange={e => setSize(e.target.value)}>
-          {sizes.map(item => <option key={item} value={item}>{item}</option>)}
-        </select>
-      </label>
+      <div className="field-label">Размер<div className="studio-sizes">{sizes.map(item=><button type="button" key={item} aria-pressed={size===item} onClick={()=>setSize(item)}>{item}</button>)}</div></div>
 
-      <label className="field-label">Количество
-        <input type="number" min={1} max={100} value={quantity} onChange={e => setQuantity(Number(e.target.value))} required />
-      </label>
+      <div className="field-label">Количество<div className="studio-stepper"><button type="button" aria-label="Уменьшить" onClick={()=>setQuantity(q=>Math.max(1,q-1))}>−</button><output>{quantity}</output><button type="button" aria-label="Увеличить" onClick={()=>setQuantity(q=>Math.min(100,q+1))}>+</button></div></div>
 
       <div className="upload-field">
         <span className="field-label">Файлы макета</span>
@@ -145,6 +140,7 @@ export function OrderForm() {
         <textarea value={description} onChange={e => setDescription(e.target.value)} maxLength={1500} rows={4} placeholder={artworkType === "READY" ? "Опишите макет, расположение и пожелания." : "Опишите идею, стиль, надписи и пожелания."} />
       </label>
 
+      <fieldset className="studio-delivery"><legend>Получение заказа</legend><div className="studio-filters">{["Согласовать в Telegram","Доставка","Самовывоз"].map(d=><button type="button" key={d} aria-pressed={delivery===d} onClick={()=>setDelivery(d)}>{d}</button>)}</div><p className="form-footnote">Доступность, стоимость доставки и способ оплаты подтвердит менеджер.</p></fieldset>
       <button className="submit-order" type="submit" disabled={sending}>
         {sending ? "ОТПРАВЛЯЕМ…" : "ОТПРАВИТЬ ЗАЯВКУ ↗"}
       </button>

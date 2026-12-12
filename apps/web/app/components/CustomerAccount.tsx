@@ -50,6 +50,7 @@ function getTelegramInitData() {
 }
 
 export function CustomerAccount() {
+  const [filter,setFilter]=useState("Все");
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -79,7 +80,8 @@ export function CustomerAccount() {
 
   useEffect(() => { void loadOrders(); }, [loadOrders]);
 
-  const selected = orders.find((order) => order.id === selectedId);
+  const visibleOrders=orders.filter(o=>filter==="Все"||(filter==="В работе"&&["NEW","ACCEPTED","IN_PROGRESS"].includes(o.status))||(filter==="Готовые"&&["READY","COMPLETED"].includes(o.status))||(filter==="Отменённые"&&o.status==="CANCELLED"));
+  const selected = visibleOrders.find(order=>order.id===selectedId);
 
   async function repeatOrder(order: CustomerOrder) {
     if (!window.confirm(`Создать новый заказ на основе заказа №${order.number}?`)) return;
@@ -113,15 +115,17 @@ export function CustomerAccount() {
         <div><span className="account-kicker">ЛИЧНЫЙ КАБИНЕТ</span><h2>Мои заказы</h2></div>
         <button type="button" className="account-refresh" onClick={() => { setLoading(true); void loadOrders(); }}>Обновить ↻</button>
       </div>
+      <nav className="studio-filters" aria-label="Статусы заказов">{["Все","В работе","Готовые","Отменённые"].map(f=><button type="button" key={f} aria-pressed={filter===f} onClick={()=>{setFilter(f);setSelectedId("");}}>{f}</button>)}</nav>
       {error && <p className="account-error" role="alert">{error}</p>}
       {loading ? <p className="account-empty">Загружаем ваши заказы…</p> :
         orders.length === 0 ? <div className="account-empty"><strong>Пока здесь пусто</strong><p>Оформите первый заказ — он появится в этом разделе.</p></div> :
         <div className="account-layout">
           <div className="account-list">
-            {orders.map((order) => (
+            {visibleOrders.length===0&&<p className="account-empty">Нет заказов с этим статусом.</p>}
+            {visibleOrders.map((order) => (
               <button type="button" key={order.id} className={selectedId === order.id ? "account-order active" : "account-order"} onClick={() => setSelectedId(order.id)}>
                 <span className="account-order-top"><strong>Заказ №{order.number}</strong><small>{date(order.createdAt)}</small></span>
-                <span className="account-order-bottom"><span>{order.items.map((item) => item.productName).join(", ")}</span><b>{labels[order.status] ?? order.status}</b></span>
+                <span className="account-order-bottom"><span>{order.items.map((item) => item.productName+" · "+item.quantity+" шт.").join(", ")}</span><b className={"studio-status "+order.status.toLowerCase()}>{labels[order.status] ?? order.status}</b></span><strong className="studio-order-price">{order.totalPrice?order.totalPrice+" ₽":"Цена уточняется"}</strong>
               </button>
             ))}
           </div>
