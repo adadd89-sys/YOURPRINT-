@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Wordmark } from "./Wordmark";
+import { Coin } from "./Coin";
 
 const seenKey = "yourprint_splash_seen";
 
@@ -23,8 +23,7 @@ export function Splash() {
 
   return (
     <section className="splash">
-      <img src="/art/splash.svg" alt="" />
-      <Wordmark />
+      <div className="splash-stage"><Coin size={260} /></div>
       <p>Твоя идея. Твой принт.</p>
       <button type="button" className="cta" onClick={start}>Начать</button>
     </section>

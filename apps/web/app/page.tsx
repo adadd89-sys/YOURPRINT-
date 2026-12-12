@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { AdminOnlyCard } from "./components/AdminOnlyCard";
+import { Coin } from "./components/Coin";
 import { Greeting } from "./components/Greeting";
 import { Icon, type IconName } from "./components/Icon";
 import { Splash } from "./components/Splash";
 import { TelegramSession } from "./components/TelegramSession";
-import { Wordmark } from "./components/Wordmark";
 
 const actions: { href: string; label: string; icon: IconName }[] = [
   { href: "/designer", label: "Макет", icon: "shirt" },
@@ -23,9 +23,8 @@ export default function HomePage() {
   return (
     <main className="page home">
       <Splash />
-      <header className="home-header">
-        <Wordmark />
-        <Link className="icon-button" href="/contacts" aria-label="Контакты"><Icon name="chat" /></Link>
+      <header className="home-coin">
+        <Coin size={190} />
       </header>
       <section className="greeting">
         <Greeting />
