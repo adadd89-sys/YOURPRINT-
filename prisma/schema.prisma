@@ -131,3 +131,25 @@ model SiteSettings {
   notifyCancelled Boolean @default(true)
   updatedAt     DateTime @updatedAt
 }
+
+model ReadyProduct {
+  id String @id @default(cuid())
+  title String
+  description String
+  price Int
+  sizes String
+  image Bytes
+  imageType String
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id String @id @default(cuid())
+  telegramId BigInt
+  author String
+  rating Int
+  body String
+  approved Boolean @default(false)
+  createdAt DateTime @default(now())
+}
