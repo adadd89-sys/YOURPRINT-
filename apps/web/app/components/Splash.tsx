@@ -24,7 +24,7 @@ export function Splash() {
   return (
     <section className="splash">
       <div className="splash-stage"><Coin size={260} /></div>
-      <p>Твоя идея. Твой принт.</p>
+      <p className="slogan"><b>Твоя идея</b><span>Твой принт</span></p>
       <button type="button" className="cta" onClick={start}>Начать</button>
     </section>
   );
