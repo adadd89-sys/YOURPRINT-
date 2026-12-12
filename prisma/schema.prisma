@@ -116,6 +116,7 @@ model SiteSettings {
   contactsIntro String   @default("Свяжитесь с нами — поможем с заказом и ответим на вопросы.")
   phone         String   @default("")
   telegram      String   @default("")
+  telegramChannel String @default("")
   address       String   @default("")
   workingHours  String   @default("")
   instagram     String   @default("")

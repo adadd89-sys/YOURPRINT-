@@ -8,6 +8,7 @@ type Settings = {
   contactsIntro: string;
   phone: string;
   telegram: string;
+  telegramChannel: string;
   address: string;
   workingHours: string;
   instagram: string;
@@ -19,7 +20,7 @@ type Settings = {
 const defaults: Settings = {
   contactsTitle: "Контакты",
   contactsIntro: "Свяжитесь с нами — поможем с заказом и ответим на вопросы.",
-  phone: "", telegram: "", address: "", workingHours: "",
+  phone: "+7 995 287 7721", telegram: "@olyaisa21", telegramChannel: "https://t.me/yourprintkzn", address: "", workingHours: "",
   instagram: "", vk: "", website: "", extraInfo: ""
 };
 
@@ -49,6 +50,7 @@ export default function ContactsPage() {
   }, []);
 
   const telegramUrl = externalUrl(settings.telegram, "telegram");
+  const channelUrl = externalUrl(settings.telegramChannel, "telegram");
   const instagramUrl = externalUrl(settings.instagram, "instagram");
   const vkUrl = externalUrl(settings.vk, "vk");
   const websiteUrl = externalUrl(settings.website, "website");
@@ -65,6 +67,7 @@ export default function ContactsPage() {
         <section className="contacts-grid">
           {settings.phone && <a className="contact-card" href={"tel:" + settings.phone.replace(/[^+\d]/g, "")}><span>ТЕЛЕФОН</span><strong>{settings.phone}</strong><small>Позвонить ↗</small></a>}
           {settings.telegram && <a className="contact-card" href={telegramUrl} target="_blank" rel="noreferrer"><span>TELEGRAM</span><strong>{settings.telegram}</strong><small>Написать нам ↗</small></a>}
+          {settings.telegramChannel && <a className="contact-card" href={channelUrl} target="_blank" rel="noopener noreferrer"><span>TELEGRAM-КАНАЛ</span><strong>@{settings.telegramChannel.replace(/^https?:\/\/t\.me\//i, "").replace(/^@/, "").replace(/\/$/, "")}</strong><small>Подписаться ↗</small></a>}
           {settings.address && <article className="contact-card"><span>АДРЕС</span><strong>{settings.address}</strong></article>}
           {settings.workingHours && <article className="contact-card"><span>ГРАФИК РАБОТЫ</span><strong>{settings.workingHours}</strong></article>}
           {settings.instagram && <a className="contact-card" href={instagramUrl} target="_blank" rel="noreferrer"><span>INSTAGRAM</span><strong>{settings.instagram}</strong><small>Перейти ↗</small></a>}
@@ -73,7 +76,7 @@ export default function ContactsPage() {
         </section>
       )}
       {settings.extraInfo && <section className="contacts-extra"><p className="eyebrow">ВАЖНАЯ ИНФОРМАЦИЯ</p><p>{settings.extraInfo}</p></section>}
-      {!loading && !settings.phone && !settings.telegram && !settings.address && !settings.workingHours && !settings.instagram && !settings.vk && !settings.website && !settings.extraInfo && (
+      {!loading && !settings.phone && !settings.telegram && !settings.telegramChannel && !settings.address && !settings.workingHours && !settings.instagram && !settings.vk && !settings.website && !settings.extraInfo && (
         <p className="contacts-empty">Контактная информация скоро появится.</p>
       )}
       <footer><span>YOURPRINT</span><span>DTF • КАЧЕСТВО • ДЕТАЛИ</span></footer>
