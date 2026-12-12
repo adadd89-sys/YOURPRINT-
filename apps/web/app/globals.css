@@ -1248,3 +1248,10 @@ h1, h2, h3, h4 { letter-spacing: 0; font-weight: 400; }
 .home-coin .coin,.splash-stage,.splash .slogan,.splash .cta { position:relative; z-index:1; }
 @keyframes garment-bg-drift { 0%,100% { transform:translate(-50%,-50%) rotate(var(--gr)); } 50% { transform:translate(-50%,calc(-50% - 7px)) rotate(var(--gr)); } }
 @media(prefers-reduced-motion:reduce){.logo-garments img{animation:none;}}
+
+/* Real garment renders are shared by splash and home; no SVG silhouettes. */
+.realistic-logo-garments img { opacity:.67; filter:grayscale(1) brightness(.93) drop-shadow(0 5px 8px #0005); animation-delay:var(--gd); }
+.realistic-logo-garments::after { background:radial-gradient(ellipse at 50% 46%,rgba(28,29,31,.70) 0%,rgba(28,29,31,.30) 29%,transparent 65%),linear-gradient(0deg,#1c1d1f 0%,transparent 25%); }
+.home-coin .realistic-logo-garments img { width:calc(var(--gs)*.63); opacity:.60; }
+.home-coin .realistic-logo-garments img:nth-child(n+13) { display:none; }
+.home-coin .realistic-logo-garments img:nth-child(-n+12) { top:calc(var(--gy)*2); }
