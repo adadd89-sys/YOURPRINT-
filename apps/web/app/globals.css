@@ -1356,3 +1356,15 @@ body.studio-v2{--background:#080808;--surface:#141414;--surface-2:#202020;--line
 .studio-actions a span{display:block;width:100%;text-align:center;line-height:1.25;overflow-wrap:normal;}
 .studio-actions.showcase-actions{grid-template-columns:repeat(2,minmax(0,1fr));}
 .studio-actions.showcase-actions a{min-height:76px;font-size:12px;}
+
+body:has(.studio-screen) { overflow:hidden; overscroll-behavior:none; padding-bottom:0 }
+.studio-screen.page { min-height:0; height:calc(100dvh - 82px - env(safe-area-inset-bottom)); padding:0; gap:0 }
+.studio-screen .screen-bar { padding-bottom:6px; padding-top:calc(4px + env(safe-area-inset-top)) }
+.print-studio { display:flex; flex:1; min-height:0; flex-direction:column; gap:8px }
+.print-studio iframe { width:100%; min-height:0; flex:1; border:none; border-radius:20px; background:#ddd }
+.print-studio .designer-submit { min-height:43px; margin:0; flex-shrink:0; cursor:pointer }
+.print-studio dialog { margin:auto; padding:0; background:#141414; color:white; width:min(94vw,440px); max-height:87dvh; border:0; border-radius:18px; overflow:auto; overscroll-behavior:contain }
+.print-studio dialog::backdrop { background:#000b }
+.print-studio .studio-return { color:#eee; text-align:left; background:none; padding:9px 0; border:0; cursor:pointer }
+.print-studio h3 { margin:0 }
+.print-studio small { color:#bbb }

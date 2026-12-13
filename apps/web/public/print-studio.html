@@ -1,0 +1,232 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Forma — Конструктор футболок</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;background:radial-gradient(ellipse at 50% 34%,#f6f4f0,#dedbd5 65%,#cbc8c2);height:100dvh;overflow:hidden;color:#202020;user-select:none}button,input,select{font:inherit;border:0;border-radius:12px;padding:12px;cursor:pointer;background:#ffffff85;color:inherit}button{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;white-space:nowrap}button:hover{background:#fff;color:#222}button:disabled{opacity:.3;cursor:default}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}header,footer,.group,.row,.dock,.brand{display:flex;align-items:center}header{justify-content:space-between;padding:24px 3%;position:relative;z-index:2}.brand{font:bold italic 26px Arial;letter-spacing:-1.6px;gap:10px}.brand i{background:repeating-linear-gradient(90deg,#ff512a 0 7px, transparent 7px 10px);width:27px;height:22px;transform:skew(-22deg)}.group{padding:4px;background:#ffffff80;border-radius:16px;box-shadow:0 2px 6px #00000006;gap:2px}.group button,.dock button{background:transparent}.group button:hover,.group .on{background:#fff}header .group{position:absolute;left:50%;transform:translateX(-50%)}#save,.accent,.dock button.on{background:#ff542d;color:white}#save{padding:15px 22px}#save:hover,.accent:hover{background:#ea421e}
+main{position:absolute;inset:98px 0 142px;display:grid;place-items:center;transition:bottom .22s}#model{width:min(94vw,calc((100dvh - 260px)*1.094),880px);position:relative;transition:width .22s;line-height:0}#model:before{content:'';position:absolute;bottom:-6%;width:72%;left:14%;height:6%;background:radial-gradient(ellipse,#44362b44,transparent 70%);filter:blur(8px)}canvas{width:100%;touch-action:none;position:relative}#view{filter:drop-shadow(0 13px 10px #45382620)}footer{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));width:100%;justify-content:center;pointer-events:none}footer>*{pointer-events:auto}.dock,#panel{background:#222221;color:white;box-shadow:0 12px 30px #27231e33;border-radius:24px;padding:8px;gap:3px}.dock button{flex-direction:column;font-size:12px;width:86px;height:74px;border-radius:17px;font-weight:500}.dock svg{width:24px;height:24px}.dock button:hover,#panel button:hover{background:#444;color:white}.zoom{position:absolute;left:3%}#panel{position:absolute;bottom:102px;width:min(430px,96vw);padding:16px;border-radius:19px;max-height:48dvh;overflow:auto}#panel:empty{display:none}.row{gap:8px;margin-top:12px;flex-wrap:wrap}.row:first-child{margin:0;justify-content:space-between}#panel button,input,select{background:#383837;padding:10px}#panel .accent{background:#fe542c}#panel .del{color:#ff8268}.sw{width:36px;height:36px;border-radius:50%;border:2px solid #ffffff33}input[type=color]{height:38px;width:42px;padding:3px}input[type=range]{accent-color:coral;flex:1;min-width:60px;padding:0}#pad{background:#30302f;height:min(23dvh,220px);object-fit:contain;touch-action:none;border-radius:10px;margin-top:10px}#panel .selected{outline:2px solid #ff542d}.wide{flex:1;min-width:0;overflow:hidden}#msg{position:fixed;top:100px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:12px 20px;border-radius:20px;pointer-events:none}#msg:empty{display:none}
+@media(max-width:940px){.zoom{display:none}}
+@media(max-width:650px){header{padding:16px 3%}.brand{font-size:17px;gap:5px}.brand i{width:16px;height:15px;background:repeating-linear-gradient(90deg,#ff542d 0 4px,transparent 4px 6px)}#save span{display:none}#save{padding:12px}.group button{padding:9px}.group svg{width:18px}.dock{width:96%;padding:5px;gap:0;border-radius:19px}.dock button{width:16.666%;font-size:10px;padding:0;height:62px;border-radius:15px}.dock svg{width:21px}footer{bottom:max(14px,env(safe-area-inset-bottom))}#panel{bottom:80px}main{top:74px;bottom:112px}#model{width:min(97vw,calc((100dvh - 200px)*1.09))}}
+</style>
+<header><div class="brand"><i></i>YOURPRINT</div><div class="group" id="top"></div><button id="save"></button></header>
+<main><div id="model"><canvas id="view" width="1312" height="1199"></canvas></div></main>
+<footer><div class="zoom group"><button onclick="scaleBy(-.1)">−</button><span id="percent">100%</span><button onclick="scaleBy(.1)">+</button></div><div id="panel"></div><div class="dock"></div></footer>
+<input hidden id="upload" type="file" accept="image/png,image/webp,image/jpeg" multiple><div id="msg"></div>
+<style>
+#view{cursor:grab}#view:active{cursor:grabbing}
+.angles{position:absolute;right:3%;bottom:46px;z-index:1}
+#fit{background:#ffffffda;color:#202020;font-weight:600;position:absolute;right:3%;top:103px;z-index:1}
+#tip{position:absolute;left:3%;top:114px;font-size:13px;color:#625f5a;pointer-events:none}
+@media(max-width:940px){.angles{top:86px;bottom:auto;left:3%;right:auto}#fit{top:90px}#tip{top:auto;bottom:104px;width:94%;text-align:center}.angles button,#fit{font-size:12px;padding:10px}main{top:139px}body:has(#panel:not(:empty)) #tip{display:none}}
+ .destinations button{flex:1;font-size:12px;padding:8px 3px!important} html,body{overflow:hidden;overscroll-behavior:none;width:100%;height:100%}
+body{position:fixed;inset:0;-webkit-user-select:none}
+#panel{overscroll-behavior:contain}
+#pad{display:block;height:auto;aspect-ratio:3000/1380;background:#e8e7e4;touch-action:none;cursor:move}
+#panel.editing{touch-action:none;max-height:none;overflow:hidden;padding:12px}
+.editing .row{margin-top:8px;flex-wrap:nowrap}
+.editing .row:first-child{margin:0}
+.editing input[type=range]{width:0;touch-action:none}
+body:has(.editing) #view{cursor:default}
+body:has(.editing) #tip{display:none}
+@media(max-height:740px){#panel.editing #pad{height:23svh;object-fit:contain}#panel.editing{padding:8px}.editing .row{margin-top:4px}#panel.editing button{padding:7px}}
+@media(max-height:490px) and (orientation:landscape){#panel.editing{right:1vw;width:46vw;bottom:80px}body:has(.editing) main{right:48vw;top:76px;bottom:85px!important}body:has(.editing) #model{max-width:95%}body:has(.editing) .angles,body:has(.editing) #fit{display:none}}
+header .brand{font-size:13px;letter-spacing:-.7px}header .brand i{display:none}
+header .group{left:54%}#msg{width:max-content;max-width:90%;z-index:5}
+footer{bottom:6px}header{padding:7px 2%}.angles{top:60px}#fit{top:63px}main{top:109px}
+#panel{bottom:76px}.editing .row{margin-top:5px}
+@media(max-height:680px){
+#panel.editing #pad{height:min(22svh,155px)}
+#panel.editing{padding:6px}
+#panel.editing .row:first-child{display:none}
+.dock button{height:51px}.dock{padding:3px}
+#panel{bottom:61px}
+body:has(.editing) .angles,body:has(.editing) #fit{display:none}
+body:has(.editing) main{top:54px}
+}
+@media(max-width:350px){header .brand{font-size:11px}.group button{padding:6px}}
+</style>
+<div id="tip">360° · Проведите по модели, чтобы повернуть</div>
+<select id="fit" aria-label="Одежда" onchange="changeFit(this.value)"><option value="tee">Футболка</option><option value="hoodie">Худи</option><option value="sweatshirt">Свитшот</option></select>
+<div class="angles group"><button onclick="face(0)">Спереди</button><button onclick="face(1)">Сзади</button></div>
+<script src="/studio-assets/three.min.js"></script><script>
+const $=s=>document.querySelector(s), view=$('#view'), panel=$('#panel'), file=$('#upload'), W=1312,H=1199
+const paths=[
+'M4 10l5-5M4 10l5 5M4 10h10a6 6 0 010 12',
+'M20 10l-5-5m5 5l-5 5m5-5H10a6 6 0 000 12',
+'M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1M9 3v18m6-18v18M3 9h18M3 15h18',
+'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+'M12 2a10 10 0 100 20c4 0-1-6 4-6 9 0 7-14-4-14M7 10h.5M11 6.5h.5M16 8h.5M6.5 15h.5',
+'M12 3v18M3 12h18',
+'M4 3h16v18H4zM4 17l6-6 4 4 2-2 4 4M15 7a1 1 0 100 2 1 1 0 100-2',
+'M4 7V4h16v3M12 4v16m-4 0h8',
+'M12 2v3m0 4v6m0 4v3M8 5L2 19h6zM16 5l6 14h-6z',
+'M14 6V3l5 5-5 5v-3M5 10a8 8 0 1014 4M5 10q2-6 9-4',
+'M6 6l12 12M6 18L18 6']
+const icon=i=>'<svg viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'
+const btn=(i,n,f)=>`<button title="${n}" aria-label="${n}" onclick="${f}">${icon(i)}${i>=5&&i<=10?n:''}</button>`
+$('#top').innerHTML=['Отменить','Повторить','Сетка','Слои'].map((n,i)=>btn(i,n,['historyStep(-1)','historyStep(1)','toggleGrid()','openTool(3)'][i])).join('')
+$('#save').innerHTML=icon(4)+'<span>Сохранить</span>'
+$('.dock').innerHTML=['Цвет','Добавить','Макет','Текст','Отразить','Поворот'].map((n,i)=>btn(i+5,n,'openTool('+(i+5)+')')).join('')
+let art=new Image()
+art.src='/studio-assets/print.png'
+let state={color:'#ffffff',items:[]},images=[art],idx=-1,mode=0,grid=false,zoom=1,historyList=[],pos=-1,drag,timer
+const current=()=>state.items[idx], clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
+function toast(s){$('#msg').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',1900)}
+function record(){let s=JSON.stringify(state);if(historyList[pos]!==s){historyList.splice(++pos);historyList.push(s)}render()}
+function historyStep(d){if(historyList[pos+d]){state=JSON.parse(historyList[pos+=d]);idx=-1;openTool(0)}}
+function scaleBy(d){zoom=clamp(zoom+d,.5,1.4);layout()}
+function layout(){
+let offset=mode?panel.offsetHeight+12:0
+let main=$('main'),bottom=(innerHeight<=680?74:99)+offset
+main.style.bottom=bottom+'px'
+$('#model').style.width=Math.max(80,Math.min(innerWidth*.965,(innerHeight-bottom-main.offsetTop-14)*1.094,880)*zoom)+'px'
+$('#percent').textContent=Math.round(zoom*100)+'%'}
+window.onresize=layout
+function toggleGrid(){grid=!grid;render()}
+function height(l){let im=images[l.src];return l.w*im.height/im.width}
+function transform(c,l){c.translate(l.x,l.y);c.scale(1,printScale());c.rotate(l.a)}
+// Each drawing has 270 units of sleeve margin around its 960-unit print panel.
+function draw(c){
+ c.clearRect(0,0,3000,1380)
+ for(let i=0;i<2;i++){
+  c.save();c.translate(270+1500*i,44)
+  const hood=fit==="hoodie"
+  const neck=classic?(i?52:113):(i?68:149)
+  const path=new Path2D()
+  path.moveTo(0,1144);path.lineTo(0,466)
+  if(long){path.lineTo(-64,1100);path.lineTo(-234,1076);path.lineTo(-157,352)}
+  else if(classic){path.lineTo(-42,480);path.lineTo(-194,399);path.lineTo(-104,209)}
+  else{path.lineTo(-55,584);path.lineTo(-240,499);path.lineTo(-117,260)}
+  path.quadraticCurveTo(-75,197,0,177)
+  if(hood){
+   path.lineTo(176,136);path.bezierCurveTo(170,-70,790,-70,784,136)
+  }else{
+  path.lineTo(336,36)
+  path.bezierCurveTo(348,neck+26,612,neck+26,624,36)
+  }
+  path.lineTo(960,177)
+  if(long){path.lineTo(1117,352);path.lineTo(1194,1076);path.lineTo(1024,1100)}
+  else if(classic){path.lineTo(1064,209);path.lineTo(1154,399);path.lineTo(1002,480)}
+  else{path.lineTo(1077,260);path.lineTo(1200,499);path.lineTo(1015,584)}
+  path.lineTo(960,466);path.lineTo(960,1144);path.closePath()
+  c.fillStyle=state.color;c.fill(path);c.lineJoin='round';c.lineWidth=10;c.strokeStyle='#878783';c.stroke(path)
+  c.beginPath()
+  if(hood){
+   c.moveTo(176,136);c.quadraticCurveTo(480,i?530:325,784,136)
+   if(!i){c.moveTo(415,227);c.lineTo(415,508);c.moveTo(545,227);c.lineTo(545,508)}
+  }else{c.moveTo(309,49);c.bezierCurveTo(325,neck+61,635,neck+61,651,49)}
+  c.moveTo(0,1117);c.lineTo(960,1117);c.lineWidth=7;c.strokeStyle='#9999';c.stroke()
+  c.save();c.clip(path)
+  c.beginPath();c.rect(0,0,960,1144);c.clip();c.translate(-i*half,0)
+  drawLayers(c)
+  if(grid)guides(c)
+  c.restore()
+  c.strokeStyle='#ff633b';c.lineWidth=8;c.setLineDash([22,17])
+  for(let x of [0,960]){c.beginPath();c.moveTo(x,470);c.lineTo(x,1137);c.stroke()}
+  c.setLineDash([])
+  c.fillStyle='#504f4b';c.font='bold 92px Arial';c.textAlign='center';c.fillText(i?'Спина':'Перед',480,1275)
+  c.beginPath();c.rect(-60,-44,1080,1240);c.clip();c.translate(-i*half,0)
+  if(current())copies(current(),l=>{
+   if(l.x+Math.hypot(l.w,height(l))/2<i*half||l.x-Math.hypot(l.w,height(l))/2>(i+1)*half)return
+   c.save();transform(c,l)
+   let x=l.w/2,y=height(l)/2
+   c.strokeStyle='#ff552b';c.lineWidth=11;c.strokeRect(-x,-y,x*2,y*2)
+   c.beginPath();c.moveTo(0,-y);c.lineTo(0,-y-132);c.stroke()
+   for(let [a,b] of [[x,y],[-x,y],[x,-y],[-x,-y],[0,-y-132]]){
+    c.beginPath();c.arc(a,b,35,0,7);c.fillStyle=b< -y?'#ff542d':'white';c.fill();c.stroke()
+   }
+   c.restore()
+  })
+  c.restore()
+ }
+}
+function render(){
+update3d();if($('#pad'))draw($('#pad').getContext('2d'),true)
+let b=$('#top').children;b[0].disabled=pos<=0;b[1].disabled=pos>=historyList.length-1;b[2].classList.toggle('on',grid);b[3].classList.toggle('on',mode===3)
+Array.from($('.dock').children).forEach((el,i)=>el.classList.toggle('on',mode===i+5))}
+function add(src,name,extra={}){if(state.items.length>=3)return toast("До трёх принтов на изделие");idx=state.items.push({side,x:480+side*960,y:490,w:490,a:0,src,name,...extra})-1;openTool(7,true);record()}
+file.onchange=async()=>{for(let f of file.files){if(state.items.length>=3){toast('До трёх принтов на изделие');break}
+if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>15*1024*1024){toast('PNG, JPG или WEBP до 15 МБ');continue}
+let im=new Image();im.original=f;im.src=URL.createObjectURL(f);try{await im.decode();add(images.push(im)-1,f.name,{w:Math.min(540,730*im.width/im.height)})}catch{toast('Не удалось открыть изображение')}}file.value=''}
+function removeLayer(){state.items.splice(idx,1);idx=-1;openTool(0);record()}
+function moveLayer(d){let a=state.items;a.splice(idx+d,0,a.splice(idx,1)[0]);idx+=d;record();openTool(3,true)}
+function makeText(){
+let t=$('#word').value.trim();if(!t)return
+let cv=document.createElement('canvas'),c=cv.getContext('2d'),font='bold 160px '+$('#panel select').value
+c.font=font;cv.width=Math.ceil(c.measureText(t).width)+32;cv.height=208;c.font=font;c.fillStyle=$('#ink').value;c.fillText(t,16,158)
+add(images.push(cv)-1,t,{w:Math.min(600,cv.width*1.6)})}
+function openTool(n,force=false){
+if(n===mode&&!force)n=0
+if([7,9,10].includes(n)&&!current()){idx=state.items.findLastIndex(l=>(l.side||0)===side||Math.min(l.x%960,960-l.x%960)<(abs(cos(l.a))*l.w+abs(sin(l.a))*height(l))/2);if(!current()&&n===7)idx=state.items.length-1;if(!current())n=6}
+if(n===9){current().flip=!current().flip;record();return}
+mode=n;if(!n||[5,6,8].includes(n))idx=-1
+let l=current(),titles={3:'Слои',5:'Цвет изделия',6:'Добавить принт',7:'Размещение',8:'Добавить текст',10:'Поворот'}
+panel.innerHTML=n?`<div class="row"><b>${titles[n]}</b>${btn(11,'Закрыть','openTool(0)')}</div>`:''
+let html=''
+if(n===5)html=['#ffffff','#29292b','#c1bbb2','#869687','#526989','#912f32'].map(v=>`<button aria-label="${v}" class="sw ${v===state.color?'selected':''}" style="background:${v}" onclick="state.color='${v}';record();openTool(5,true)"></button>`).join('')+`<input type=color value="${state.color}" oninput="state.color=this.value;render()" onchange="record()">`
+if(n===6)html='<button class="accent wide" onclick="file.click()">Загрузить фото</button><button onclick="add(0,\'Tokyo\')"><img src="'+art.src+'" width="42">Tokyo</button>'
+if(n===8)html='<input id="word" class="wide" maxlength="60" placeholder="Ваш текст"><input id="ink" type=color><select><option>Arial</option><option>Georgia</option><option>Monospace</option></select><button class="accent" onclick="makeText()">Добавить</button>'
+panel.classList.toggle("editing",n===7);drag=null;hold=null;
+if(n===7){panel.innerHTML+='<div class="row destinations"><button onclick="place(0)">Бок ←</button><button onclick="place(480)">Перед</button><button onclick="place(960)">Бок →</button><button onclick="place(1440)">Спина</button></div><canvas id="pad" width="3000" height="1380" aria-label="Размещение принта на переде и спине"></canvas>';html='<button class="del" onclick="removeLayer()">Удалить</button><input aria-label="Размер" type=range min=40 max=1900 value="'+l.w+'" oninput="current().w=+this.value;render()" onchange="record()"><button class="accent" onclick="openTool(0)">Готово</button>'}
+if(n===10)html=`<button onclick="current().a=0;record();openTool(10,true)">Сброс</button><input type=range min=-180 max=180 value="${l.a*180/Math.PI}" oninput="current().a=this.value*Math.PI/180;render()" onchange="record()"><button onclick="openTool(0)">Готово</button>`
+if(n===3){state.items.forEach((v,i)=>{html=`<div class=row><button class="wide ${idx===i?'selected':''}" onclick="face(${v.side||0});idx=${i};openTool(7,true)">${v.x%960===0?"Бок":v.side?"Спина":"Перед"} · ${v.name.replaceAll('&','&amp;').replaceAll('<','&lt;')}</button><button ${i===state.items.length-1?'disabled':''} onclick="idx=${i};moveLayer(1)">↑</button><button ${!i?'disabled':''} onclick="idx=${i};moveLayer(-1)">↓</button><button class=del onclick="idx=${i};removeLayer()">×</button></div>`+html});panel.innerHTML+=html||'<p>Пока нет принтов</p>'}
+else if(n)panel.innerHTML+='<div class=row>'+html+'</div>'
+if($('#pad'))bind($('#pad'));layout();render()}
+function point(e,cv){
+let b=cv.getBoundingClientRect(),s=Math.min(b.width/cv.width,b.height/cv.height)
+let px=(e.clientX-b.left-b.width/2)/s+1500
+let x=px<1500?clamp(px-270,0,960):960+clamp(px-1770,0,960)
+return [x,(e.clientY-b.top-b.height/2)/s+646]}
+function bind(cv){
+cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})
+cv.onpointerdown=e=>{
+if(drag||e.isPrimary===false)return
+e.preventDefault()
+let [x,y]=point(e,cv),r=33
+for(let i of [...new Set([idx,...state.items.map((_,j)=>j).reverse()])]){
+let l=state.items[i];if(!l)continue;l={...l,x:l.x+loop*Math.round((x-l.x)/loop)}
+let dx=x-l.x,dy=(y-l.y)/printScale(),u=dx*Math.cos(l.a)+dy*Math.sin(l.a),v=dy*Math.cos(l.a)-dx*Math.sin(l.a),a=l.w/2,b=height(l)/2
+let action=Math.hypot(u,v)<48?'move':i===idx&&Math.hypot(u,v+b+4*r)<r*2?'rotate':i===idx&&Math.hypot(Math.abs(u)-a,Math.abs(v)-b)<r*1.9?'size':Math.abs(u)<=a&&Math.abs(v)<=b?'move':''
+if(!action)continue
+idx=i;$('#panel input[type=range]').value=l.w;cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x,y,l:{...l},action,angle:Math.atan2(dy,dx),dist:Math.max(1,Math.hypot(dx,dy))};render();return}
+}
+cv.onpointermove=e=>{
+if(drag?.id!==e.pointerId||!current())return
+let [x,y]=point(e,cv),{l,action,angle,dist}=drag,t=current()
+if(action==='move'){let next=wrap(l.x+x-drag.x);t.x=Math.abs(next-Math.round(next/half)*half)<22?wrap(Math.round(next/half)*half):next;t.side=Number(t.x>=half);t.y=clamp(l.y+y-drag.y,0,H)}
+if(action==='size')t.w=clamp(l.w*Math.hypot(x-l.x,(y-l.y)/printScale())/dist,40,1900)
+if(action==='rotate'){let a=l.a+Math.atan2((y-l.y)/printScale(),x-l.x)-angle;t.a=Math.atan2(Math.sin(a),Math.cos(a))}
+if(mode===7||mode===10)$('input[type=range]').value=mode===7?t.w:t.a*180/Math.PI
+render()}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;record()}}}
+$('#save').onclick=()=>{
+let cv=view,old=grid;grid=false;update3d();setTimeout(()=>{grid=old;render()},50)
+cv.toBlob(blob=>{let a=document.createElement('a');a.download='Forma.png';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)})}
+document.onkeydown=e=>{if(e.key==='Escape')openTool(0);if(e.target.tagName==='INPUT')return;if(e.key==='Delete'&&current())removeLayer();if((e.ctrlKey||e.metaKey)&&e.key==='z')historyStep(e.shiftKey?1:-1)}
+function png(canvas,name){
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+  if(!blob||blob.size>15*1024*1024)return reject(new Error('Уменьшите размер изображения.'))
+  resolve(new File([blob],name,{type:'image/png'}))
+ },'image/png'))
+}
+window.exportDesign=async()=>{
+ if(!state.items.length)throw Error('Добавьте изображение или текст для расчёта.')
+ if($('#fit').disabled||!garment.children.length)throw Error('Дождитесь загрузки модели.')
+ const layers=await Promise.all(state.items.map(async(l,i)=>{
+  const image=images[l.src]
+  let file=image.original
+  if(!file){
+   if(image===art)file=new File([await (await fetch(art.src)).blob()],'Tokyo.png',{type:'image/png'})
+   else file=await png(image,'text-'+(i+1)+'.png')
+  }
+  const zone=l.x%960===0?(l.x===0?'Левый бок':'Правый бок'):(l.x<960?'Перед':'Спина')
+  const placement=zone+' · центр '+Math.round(l.x)+','+Math.round(l.y)+' на развёртке 1920×1199 · ширина '+Math.round(l.w)+' · '+Math.round(l.a*180/Math.PI)+'°'+(l.flip?' · отражено':'')
+  return {file,placement}
+ }))
+ const old=grid
+ try{
+  grid=false;update3d()
+  const previews=await Promise.all([png(view,'preview.png'),png(artwork,'layout.png')])
+  return {garment:$('#fit').selectedOptions[0].textContent,color:state.color,layers,previews}
+ }finally{grid=old;render()}
+}
+</script><script src="/studio-assets/scene.js"></script><script>Promise.all([art.decode()]).then(()=>{layout();record()})
+</script></html>
