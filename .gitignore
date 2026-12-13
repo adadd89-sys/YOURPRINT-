@@ -11,3 +11,7 @@ coverage/
 .cloudflare/
 .open-next/
 cloudflare-env.d.ts
+
+.next/
+next-env.d.ts
+apps/web/public/models/*.glb
